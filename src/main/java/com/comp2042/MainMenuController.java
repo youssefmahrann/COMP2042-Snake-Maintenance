@@ -24,18 +24,14 @@ public class MainMenuController {
     }
 
     private void launchSnake(Stage gameStage) {
-        Game game = new Game(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
-        Obstacle obstacle = new Obstacle(game.getWidth(), game.getHeight());
-        Snake snek = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacle);
-        Coin coin = Coin.spawn(CoinType.REGULAR, game, snek, obstacle).orElse(null);
-
-        GameView gameView = new GameView(game, gameStage);
-        GameController controller = new GameController(snek, coin, game, gameView, obstacle);
+        GameSession session = new GameSession(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
+        GameView gameView = new GameView(X_VALUE, Y_VALUE, gameStage, session::board);
+        GameController controller = new GameController(session, gameView);
 
         gameScene = gameView.createScene();
         gameScene.setOnKeyPressed(controller::handle);
-        gameView.renderBoard(snek, coin, obstacle);
-        gameView.updateStatus(game.getScorePoints(), game.gameWon(), snek.getDead());
+        gameView.renderBoard();
+        gameView.updateStatus(session.score(), session.isWon(), session.isDead());
     }
 
     public ViewManager getViewManager() {

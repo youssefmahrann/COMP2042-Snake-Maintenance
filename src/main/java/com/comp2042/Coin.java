@@ -17,10 +17,10 @@ public class Coin {
         this.type = type;
     }
 
-    /** Spawns the requested coin type, or returns empty if the board is full. */
-    static Optional<Coin> spawn(CoinType type, Game game, Snake snake, Obstacle obstacle) {
+    /** Spawns the requested type with the supplied randomness, or returns empty on a full board. */
+    static Optional<Coin> spawn(CoinType type, Game game, Snake snake, Obstacle obstacle, Random random) {
         return selectPosition(game.getWidth(), game.getHeight(), snake.getHead(), snake.getBody(),
-                obstacle.getObstacles(), Random::new).map(position -> switch (type) {
+                obstacle.getObstacles(), () -> random).map(position -> switch (type) {
                     case GOLD -> new GoldCoin(position);
                     case RAINBOW -> new RainbowCoin(position);
                     case BLUE -> new BlueCoin(position);

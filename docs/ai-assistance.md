@@ -31,3 +31,14 @@
 - Codex reviewed the controller and view boundaries, then moved scene layout, status styling, sprite selection, and fullscreen scaling into GameView in separate edits.
 - Codex ran the clean 63-test baseline and the final 87-test suite, including 24 presentation tests. Both original UTF-8 logs are in docs/evidence. Surefire reports were archived outside the repository.
 - Codex ran an automated JavaFX launch check through the existing FXML Start action. The game scene opened with its initial status labels. The student supplied before-and-after test screenshots and confirmed the automated results. The student has not confirmed manual visual gameplay or fullscreen testing.
+
+## GameView fullscreen follow-up
+
+- Codex reproduced the native Escape issue with JavaFX Robot. The event trace showed the stage leave fullscreen before the controller received Escape.
+- Codex synchronized canvas size, drawing scale, and label styling with the stage fullscreen property and handled the Escape event associated with that exit.
+- The clean Maven run passed all 87 tests. The automated Windows check verified repeated fullscreen entry, native Escape, Minus, stage-driven exit, repainting and status labels, and a separate windowed Escape returning to the menu. Manual visual checks have not been confirmed.
+
+## Shared menu and game fullscreen shortcuts
+
+- The student confirmed that F worked in the game and reported that the main menu did not respond. Codex shared the F and Escape handling between both screens, scaled the existing menu layout to fit, and carried the display mode across stage changes.
+- Codex added and ran a desktop JavaFX Robot check for both screens, menu layout bounds, and fullscreen and windowed transitions. All 87 JUnit tests passed. The student subsequently confirmed manual F-key fullscreen testing on the main menu and during gameplay.

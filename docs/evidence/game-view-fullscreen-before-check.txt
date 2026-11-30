@@ -1,0 +1,13 @@
+﻿Nov 28, 2026 1:52:46 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @750e2b97'
+Nov 28, 2026 1:52:47 PM javafx.fxml.FXMLLoader$ValueElement processValue
+WARNING: Loading FXML document with JavaFX API of version 26 by JavaFX runtime of version 21.0.13
+Initial: showing=true fullscreen=false canvas=400.0x400.0 scale=1.0000
+Stage key PLUS fullscreen=false
+Fullscreen property false -> true
+Fullscreen: showing=true fullscreen=true canvas=920.0x920.0 scale=2.3000
+Fullscreen property true -> false
+Stage key ESCAPE fullscreen=false
+Native Escape: showing=false fullscreen=false canvas=920.0x920.0 scale=2.3000
+Exception in thread "main" java.lang.AssertionError: Native Escape did not restore the windowed canvas and scale
+	at FullscreenExitCheck.main(FullscreenExitCheck.java:30)

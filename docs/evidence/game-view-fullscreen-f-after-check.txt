@@ -1,0 +1,19 @@
+﻿Nov 28, 2026 2:04:30 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @97e93f1'
+Nov 28, 2026 2:04:31 PM javafx.fxml.FXMLLoader$ValueElement processValue
+WARNING: Loading FXML document with JavaFX API of version 26 by JavaFX runtime of version 21.0.13
+Initial: showing=true fullscreen=false canvas=400.0x400.0 scale=1.0000
+Removed PLUS in windowed mode: unchanged=true
+Removed MINUS in windowed mode: unchanged=true
+Fullscreen: showing=true fullscreen=true canvas=920.0x920.0 scale=2.3000
+Removed PLUS in fullscreen mode: unchanged=true
+Removed MINUS in fullscreen mode: unchanged=true
+Native Escape: showing=true fullscreen=false canvas=400.0x400.0 scale=1.0000
+Native Escape redraw/status: background=fffeffe4 labels=true
+Fullscreen: showing=true fullscreen=true canvas=920.0x920.0 scale=2.3000
+Second F press: showing=true fullscreen=false canvas=400.0x400.0 scale=1.0000
+Second F press redraw/status: background=fffeffe4 labels=true
+Fullscreen: showing=true fullscreen=true canvas=920.0x920.0 scale=2.3000
+Stage-driven exit: showing=true fullscreen=false canvas=400.0x400.0 scale=1.0000
+Stage-driven exit redraw/status: background=fffeffe4 labels=true
+Later windowed Escape: gameShowing=false menuShowing=true

@@ -1,0 +1,5 @@
+﻿Nov 30, 2026 4:39:32 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @31cefde0'
+First active tick: reverse Right rejected, Up accepted, second Right ignored, head=(3,1)
+Second active tick: reverse Down rejected, Left accepted, head=(2,1)
+PASS: one accepted turn per active tick

@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /** Owns the JavaFX board, sprites, and status display. */
 public class GameView {
@@ -47,15 +48,16 @@ public class GameView {
     private final SnapshotParameters spriteSnapshot = new SnapshotParameters();
     private final Map<CoinType, Image> coinSprites = new EnumMap<>(CoinType.class);
     private final int[][] turnArray;
-    private Runnable redrawBoard = () -> {};
+    private final Supplier<GameSession.Board> boardSource;
 
     /** Sets up a view for the board on the JavaFX Application Thread. */
-    public GameView(Game game, Stage stage) {
+    public GameView(int width, int height, Stage stage, Supplier<GameSession.Board> boardSource) {
         this.stage = stage;
-        cellSize = baseCellSize(game.getHeight());
-        boardWidth = game.getWidth() * cellSize;
-        boardHeight = game.getHeight() * cellSize;
-        turnArray = new int[game.getWidth()][game.getHeight()];
+        this.boardSource = boardSource;
+        cellSize = baseCellSize(height);
+        boardWidth = width * cellSize;
+        boardHeight = height * cellSize;
+        turnArray = new int[width][height];
         spriteSnapshot.setFill(Color.TRANSPARENT);
         for (CoinType type : CoinType.values()) {
             coinSprites.put(type, loadSprite(coinSpriteName(type)));
@@ -90,7 +92,7 @@ public class GameView {
         StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
         stage.fullScreenProperty().addListener((property, wasFullscreen, fullscreen) -> {
             resizeBoard(fullscreen);
-            redrawBoard.run();
+            renderBoard();
         });
         Scene scene = new Scene(pane, boardWidth, boardHeight);
         FullscreenKeys.install(stage, scene);
@@ -129,25 +131,21 @@ public class GameView {
     }
 
     /** Draws the current board without exposing the canvas or graphics context. */
-    public void renderBoard(Snake snek, Coin coin, Obstacle obstacle) {
-        redrawBoard = () -> drawBoard(snek, coin, obstacle);
-        redrawBoard.run();
-    }
-
-    private void drawBoard(Snake snek, Coin coin, Obstacle obstacle) {
+    public void renderBoard() {
+        GameSession.Board board = boardSource.get();
         gc.setFill(BOARD_COLOR);
         gc.fillRect(0, 0, boardWidth, boardHeight);
 
-        drawCoin(coin);
+        drawCoin(board.coin());
 
-        List<Point> body = snek.getBody();
+        List<Point> body = board.body();
         for (int index = 0; index < body.size(); index++) {
-            drawBody(body, index, snek.getSnakeDir());
+            drawBody(body, index, board.heading());
         }
-        drawSprite(headSprite, snek.getHead(), snek.getSnakeDir());
+        drawSprite(headSprite, board.head(), board.heading());
 
         gc.setFill(Color.BLACK);
-        for (Point point : obstacle.getObstacles()) {
+        for (Point point : board.obstacles()) {
             gc.fillRect(point.x * cellSize, point.y * cellSize, cellSize, cellSize);
         }
     }

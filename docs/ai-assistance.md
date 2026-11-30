@@ -42,3 +42,11 @@
 
 - The student confirmed that F worked in the game and reported that the main menu did not respond. Codex shared the F and Escape handling between both screens, scaled the existing menu layout to fit, and carried the display mode across stage changes.
 - Codex added and ran a desktop JavaFX Robot check for both screens, menu layout bounds, and fullscreen and windowed transitions. All 87 JUnit tests passed. The student subsequently confirmed manual F-key fullscreen testing on the main menu and during gameplay.
+
+## GameSession extraction
+
+- Codex extracted the gameplay tick, coin effects, and restart into a plain Java GameSession, then wired the controller and renderer to its status and detached board snapshots.
+- The clean Maven baseline passed 87 tests. The integrated clean build passed 97 tests, including ten new headless session tests. Original UTF-8 logs are in docs/evidence and Surefire reports are archived outside the repository.
+- Codex ran the JavaFX Robot diagnostic after integration. The menu-to-game launch, keyboard fullscreen controls, and screen transitions passed. The student confirmed manual verification of movement, coin collection, collisions, restart, F-key fullscreen, and Escape navigation.
+- Codex added a Silver regression for a board with room for one of three requested obstacles. The final Maven suite passed 98 tests. In a temporary copy, removing the win-target adjustment made the permanent regression fail on an unexpected replacement coin draw. A temporary direct assertion also showed the target stayed at four instead of falling to three. The permanent test uses no reflection because the full-board fallback can report victory even when the score target is incorrect.
+- Codex added a standalone check of the real JavaFX input handler and timeline. It verified reverse-direction rejection, one accepted turn per tick, and a fresh turn on the following tick. The first run logged a shutdown exception after its movement assertions passed. The corrected harness passed on rerun, and the subsequent clean Maven build passed all 98 tests.

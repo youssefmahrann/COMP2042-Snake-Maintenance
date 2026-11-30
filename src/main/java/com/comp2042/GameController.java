@@ -96,20 +96,8 @@ public class GameController {
             reset();
         }
 
-        if (event.getCode().equals(KeyCode.PLUS)) {
-            gameView.setFullscreen(true);
-            gameView.renderBoard(snek, coin, obstacle);
-        }
-
-        if (event.getCode().equals(KeyCode.MINUS)) {
-            gameView.setFullscreen(false);
-            gameView.renderBoard(snek, coin, obstacle);
-        }
-
         if (event.getCode().equals(KeyCode.ESCAPE)) {
-            MainMenuController mainMenuController = new MainMenuController();
-            mainMenuController.getViewManager().getPrimaryStage().show();
-            mainMenuController.getViewManager().getGameStage().close();
+            Main.getViewManager().showMenu();
         }
     }
 

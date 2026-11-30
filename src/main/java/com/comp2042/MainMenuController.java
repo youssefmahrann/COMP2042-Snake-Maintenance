@@ -20,8 +20,7 @@ public class MainMenuController {
         Stage gameStage = viewManager.getGameStage();
         launchSnake(gameStage);
         gameStage.setScene(gameScene);
-        viewManager.getPrimaryStage().close();
-        gameStage.show();
+        viewManager.showGame();
     }
 
     private void launchSnake(Stage gameStage) {

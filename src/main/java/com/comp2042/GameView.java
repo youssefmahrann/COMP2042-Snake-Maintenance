@@ -47,6 +47,7 @@ public class GameView {
     private final SnapshotParameters spriteSnapshot = new SnapshotParameters();
     private final Map<CoinType, Image> coinSprites = new EnumMap<>(CoinType.class);
     private final int[][] turnArray;
+    private Runnable redrawBoard = () -> {};
 
     /** Sets up a view for the board on the JavaFX Application Thread. */
     public GameView(Game game, Stage stage) {
@@ -87,11 +88,16 @@ public class GameView {
         StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
         StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
-        return new Scene(pane, boardWidth, boardHeight);
+        stage.fullScreenProperty().addListener((property, wasFullscreen, fullscreen) -> {
+            resizeBoard(fullscreen);
+            redrawBoard.run();
+        });
+        Scene scene = new Scene(pane, boardWidth, boardHeight);
+        FullscreenKeys.install(stage, scene);
+        return scene;
     }
 
-    /** Resizes and styles the canvas. The caller redraws the board afterward. */
-    public void setFullscreen(boolean enabled) {
+    private void resizeBoard(boolean enabled) {
         double scale = 1;
         if (enabled) {
             Screen screen = Screen.getScreensForRectangle(
@@ -102,7 +108,6 @@ public class GameView {
                     bounds.getWidth() - 2 * PADDING, bounds.getHeight() - 2 * PADDING);
         }
 
-        stage.setFullScreen(enabled);
         gridCanvas.setWidth(boardWidth * scale);
         gridCanvas.setHeight(boardHeight * scale);
         gc.setTransform(scale, 0, 0, scale, 0, 0);
@@ -125,6 +130,11 @@ public class GameView {
 
     /** Draws the current board without exposing the canvas or graphics context. */
     public void renderBoard(Snake snek, Coin coin, Obstacle obstacle) {
+        redrawBoard = () -> drawBoard(snek, coin, obstacle);
+        redrawBoard.run();
+    }
+
+    private void drawBoard(Snake snek, Coin coin, Obstacle obstacle) {
         gc.setFill(BOARD_COLOR);
         gc.fillRect(0, 0, boardWidth, boardHeight);
 

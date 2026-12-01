@@ -30,7 +30,7 @@
     -fx-text-fill: #ffffff;
     -fx-background-image: url("res/btn.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 160 40;
 }
 
 .startAndQuitBtn:pressed {
@@ -39,7 +39,7 @@
     -fx-text-fill: #000000;
     -fx-background-image: url("res/btn_StartAndQuit_pressed.png");
     -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+    -fx-background-size: 160 40;
 }
 
 .label {

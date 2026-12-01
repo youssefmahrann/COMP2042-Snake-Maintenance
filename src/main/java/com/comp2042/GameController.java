@@ -51,7 +51,7 @@ public class GameController {
         if (animation.getRate() != session.movementRate()) {
             animation.setRate(session.movementRate());
         }
-        if (session.isWon()) {
+        if (session.isWon() || challengeEndedInFailure()) {
             animation.stop();
         }
         keyPressed = false;
@@ -59,13 +59,14 @@ public class GameController {
         if (result == GameSession.TickResult.BOARD_CHANGED) {
             gameView.renderBoard();
         }
-        gameView.updateStatus(session.score(), session.isWon(), session.isDead());
+        refreshStatus();
     }
 
     public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey() && !session.isWon()) animation.play();
+        boolean acceptsTurns = !session.isWon() && !challengeEndedInFailure();
+        if (event.getCode().isArrowKey() && acceptsTurns) animation.play();
 
-        if (!session.isWon() && valKey(event.getCode()) && !keyPressed) {
+        if (acceptsTurns && valKey(event.getCode()) && !keyPressed) {
             KeyCode previous = key;
             key = event.getCode();
             keyPressed = true;
@@ -77,10 +78,22 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
-            reset();
+            session.restart();
+            resetPresentation();
+            if (session.challengeStatus() != null) {
+                event.consume();
+            }
+        }
+
+        if (event.getCode() == KeyCode.ENTER && session.advanceLevel()) {
+            resetPresentation();
+            event.consume();
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
+            if (session.challengeStatus() != null) {
+                animation.stop();
+            }
             Main.getViewManager().showMenu();
         }
     }
@@ -89,18 +102,30 @@ public class GameController {
         return DirectionValidator.isValid(key, requested);
     }
 
-    private void reset() {
+    private boolean challengeEndedInFailure() {
+        return session.isDead() && session.challengeStatus() != null;
+    }
 
+    private void resetPresentation() {
         animation.jumpTo(Duration.ZERO);
         animation.stop();
 
-        session.restart();
         animation.setRate(session.movementRate());
         key = KeyCode.LEFT;
         keyPressed = false;
         gameView.clearTurns();
 
-        gameView.updateStatus(session.score(), session.isWon(), session.isDead());
+        refreshStatus();
         gameView.renderBoard();
+    }
+
+    /** Displays the current session state, including the objective in Challenge Mode. */
+    void refreshStatus() {
+        var challenge = session.challengeStatus();
+        if (challenge == null) {
+            gameView.updateStatus(session.score(), session.isWon(), session.isDead());
+        } else {
+            gameView.updateChallengeStatus(session.score(), challenge);
+        }
     }
 }

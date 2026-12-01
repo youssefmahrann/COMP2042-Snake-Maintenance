@@ -12,12 +12,25 @@ public final class GameSession {
     /** A detached board snapshot. The coin is null when none is active. */
     public record Board(Point head, List<Point> body, int heading, Coin coin, List<Point> obstacles) {}
 
+    /** Outcomes shown by the Challenge HUD. */
+    public enum ChallengeOutcome { ACTIVE, COLLISION, NO_REACHABLE_COIN, LEVEL_CLEARED, COMPLETE }
+
+    /** Progress for the current attempt and score from completed levels. */
+    public record ChallengeStatus(String level, int collected, int quota, int bankedScore,
+                                  ChallengeOutcome outcome) {}
+
     private final Game game;
     private final Obstacle obstacles;
     private final Random random;
     private Snake snake;
     private Coin coin;
     private double movementRate;
+    private ChallengeLevel level;
+    private ChallengeOutcome challengeOutcome;
+    private int collected;
+    private int previousLevelsScore;
+    private boolean blueWrap;
+    private boolean silverEffectUsed;
 
     /** Starts a round using the supplied board dimensions and difficulty. */
     public GameSession(int width, int height, boolean powerUps, char difficulty) {
@@ -26,10 +39,47 @@ public final class GameSession {
 
     /** Starts a round with a controllable source of randomness. */
     GameSession(int width, int height, boolean powerUps, char difficulty, Random random) {
+        this(width, height, powerUps, difficulty, random, null);
+    }
+
+    private GameSession(int width, int height, boolean powerUps, char difficulty, Random random,
+            ChallengeLevel level) {
         game = new Game(width, height, powerUps, difficulty);
         obstacles = new Obstacle(width, height);
         this.random = random;
+        this.level = level;
         restart();
+    }
+
+    /** Starts Challenge Mode at Open Grid. */
+    public static GameSession challenge() {
+        return challenge(new Random());
+    }
+
+    /** Starts a Challenge campaign with repeatable coin placement. */
+    static GameSession challenge(Random random) {
+        return new GameSession(ChallengeLevel.SIZE, ChallengeLevel.SIZE, true, 'N', random,
+                ChallengeLevel.OPEN_GRID);
+    }
+
+    /** Returns Challenge progress, or null during Classic. */
+    public ChallengeStatus challengeStatus() {
+        if (level == null) {
+            return null;
+        }
+        int bankedScore = previousLevelsScore + (isWon() ? score() : 0);
+        return new ChallengeStatus(level.title, collected, level.quota, bankedScore, challengeOutcome);
+    }
+
+    /** Banks the cleared attempt and starts the next level when one is available. */
+    public boolean advanceLevel() {
+        if (challengeOutcome != ChallengeOutcome.LEVEL_CLEARED) {
+            return false;
+        }
+        previousLevelsScore += score();
+        level = level.next();
+        restart();
+        return true;
     }
 
     /** Advances one tick in an accepted direction and applies any collection. */
@@ -43,15 +93,29 @@ public final class GameSession {
 
         snake.move(direction, coin.getPos());
         if (snake.getDead()) {
+            if (level != null) {
+                challengeOutcome = ChallengeOutcome.COLLISION;
+            }
             return snake.hitSelf() ? TickResult.BOARD_CHANGED : TickResult.STATUS_ONLY;
         }
 
         if (snake.ateCoin(coin)) {
             int points = coin.getPoints();
             applyCoinEffect();
-            game.recordCollection(points, this::spawnReplacement);
-            if (game.gameWon()) {
-                coin = null;
+            if (level == null) {
+                game.recordCollection(points, this::spawnReplacement);
+                if (game.gameWon()) {
+                    coin = null;
+                }
+            } else {
+                game.addPoints(points);
+                collected++;
+                if (collected == level.quota) {
+                    coin = null;
+                    challengeOutcome = level.next() == null ? ChallengeOutcome.COMPLETE : ChallengeOutcome.LEVEL_CLEARED;
+                } else if (!spawnReplacement()) {
+                    challengeOutcome = ChallengeOutcome.NO_REACHABLE_COIN;
+                }
             }
         }
         return TickResult.BOARD_CHANGED;
@@ -59,14 +123,25 @@ public final class GameSession {
 
     /** Restores the starting board and clears effects while retaining the difficulty. */
     public void restart() {
-        snake = new Snake(game.getWidth(), game.getHeight(), game.isNoBorder(), obstacles);
+        snake = new Snake(game.getWidth(), game.getHeight(), level == null ? game.isNoBorder() : level.wraps, obstacles);
         obstacles.reset();
-        game.resetScore();
-        coin = Coin.spawn(CoinType.REGULAR, game, snake, obstacles, random).orElse(null);
-        if (coin == null) {
-            game.markBoardFull();
+        if (level != null) {
+            obstacles.installLayout(level.layout(), snake.getHead(), snake.getBody());
+            challengeOutcome = ChallengeOutcome.ACTIVE;
         }
-        movementRate = game.getSpeed();
+        collected = 0;
+        blueWrap = false;
+        silverEffectUsed = false;
+        game.resetScore();
+        coin = placeCoin(CoinType.REGULAR);
+        if (coin == null) {
+            if (level == null) {
+                game.markBoardFull();
+            } else {
+                challengeOutcome = ChallengeOutcome.NO_REACHABLE_COIN;
+            }
+        }
+        movementRate = baseRate();
     }
 
     /** Returns the current board without sharing mutable positions with the caller. */
@@ -84,11 +159,12 @@ public final class GameSession {
     }
 
     public boolean isWon() {
-        return game.gameWon();
+        return level == null ? game.gameWon()
+                : challengeOutcome == ChallengeOutcome.LEVEL_CLEARED || challengeOutcome == ChallengeOutcome.COMPLETE;
     }
 
     public boolean isDead() {
-        return snake.getDead();
+        return snake.getDead() || challengeOutcome == ChallengeOutcome.NO_REACHABLE_COIN;
     }
 
     /** Returns the movement rate, including any active Rainbow bonus. */
@@ -97,25 +173,47 @@ public final class GameSession {
     }
 
     private void applyCoinEffect() {
-        movementRate = game.getSpeed();
-        snake.ignoreBorders(false);
+        movementRate = baseRate();
+        blueWrap = coin.getType() == CoinType.BLUE;
+        snake.ignoreBorders(blueWrap);
         switch (coin.getType()) {
             case RAINBOW -> movementRate += ((RainbowCoin) coin).getSpeedBonus();
             case SILVER -> {
+                if (level != null && silverEffectUsed) {
+                    break;
+                }
                 int requested = random.nextInt(Math.max(1, game.getWidth() * game.getHeight() / 20)) + 3;
-                int placed = obstacles.newObstacles(snake.getHead(), snake.getBody(), coin.getPos(), requested, random);
-                game.decMaxScore(placed);
+                if (level == null) {
+                    int placed = obstacles.newObstacles(snake.getHead(), snake.getBody(), coin.getPos(), requested, random);
+                    game.decMaxScore(placed);
+                } else {
+                    obstacles.placeObstacles(snake.getHead(), snake.getBody(), coin.getPos(), requested, random);
+                    silverEffectUsed = true;
+                }
             }
-            case BLUE -> snake.ignoreBorders(true);
-            case GOLD, REGULAR -> { }
+            case BLUE, GOLD, REGULAR -> { }
         }
+    }
+
+    private double baseRate() {
+        return level == null ? game.getSpeed() : level.rate;
     }
 
     private boolean spawnReplacement() {
         boolean powerUps = game.isPowerUp();
         int roll = powerUps ? random.nextInt(CoinType.ROLL_COUNT) : 0;
-        CoinType type = CoinType.select(roll, powerUps, !obstacles.getObstacles().isEmpty());
-        coin = Coin.spawn(type, game, snake, obstacles, random).orElse(null);
+        boolean silverBlocked = level == null ? !obstacles.getObstacles().isEmpty() : silverEffectUsed;
+        CoinType type = CoinType.select(roll, powerUps, silverBlocked);
+        coin = placeCoin(type);
         return coin != null;
+    }
+
+    private Coin placeCoin(CoinType type) {
+        if (level == null) {
+            return Coin.spawn(type, game, snake, obstacles, random).orElse(null);
+        }
+        var reachable = FreeCells.reachable(game.getWidth(), game.getHeight(), snake.getHead(),
+                obstacles.getObstacles(), level.wraps || blueWrap);
+        return Coin.spawn(type, game, snake, obstacles, random, reachable::contains).orElse(null);
     }
 }

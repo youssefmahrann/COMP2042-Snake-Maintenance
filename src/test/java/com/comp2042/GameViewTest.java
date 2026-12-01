@@ -50,7 +50,14 @@ class GameViewTest {
     @ParameterizedTest
     @CsvSource({"2, 1, 0", "3, 2, 90", "2, 3, 180", "1, 2, 270"})
     void preservesTailOrientation(int x, int y, int angle) {
-        assertEquals(angle, GameView.tailAngle(new Point(2, 2), new Point(x, y)));
+        assertEquals(angle, GameView.tailAngle(new Point(2, 2), new Point(x, y), 20, 20));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 4, 19, 4, 270", "19, 4, 0, 4, 90",
+            "4, 0, 4, 11, 0", "4, 11, 4, 0, 180"})
+    void orientsTailAcrossEitherBoardSeam(int tailX, int tailY, int nextX, int nextY, int angle) {
+        assertEquals(angle, GameView.tailAngle(new Point(tailX, tailY), new Point(nextX, nextY), 20, 12));
     }
 
     @Test

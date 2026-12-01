@@ -1,0 +1,33 @@
+Opened Snake Game window (PID 5216).
+Snake Game window closed and its process exited.
+Maven exit code 0.
+Smoke-test processes still running: 0.
+=== Maven stdout ===
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.advancedsnake:snake-javafx >-------------------
+[INFO] Building Advanced Snake (JavaFX) 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> javafx:0.0.8:run (default-cli) > process-classes @ snake-javafx >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ snake-javafx ---
+[INFO] Copying 21 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ snake-javafx ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< javafx:0.0.8:run (default-cli) < process-classes @ snake-javafx <<<
+[INFO] 
+[INFO] 
+[INFO] --- javafx:0.0.8:run (default-cli) @ snake-javafx ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.721 s
+[INFO] Finished at: 2026-12-01T16:59:22+08:00
+[INFO] ------------------------------------------------------------------------
+=== Maven stderr ===
+Dec 01, 2026 4:59:20 PM javafx.fxml.FXMLLoader$ValueElement processValue
+WARNING: Loading FXML document with JavaFX API of version 26 by JavaFX runtime of version 21.0.13

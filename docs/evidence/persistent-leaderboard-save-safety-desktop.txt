@@ -1,0 +1,75 @@
+Dec 01, 2026 5:06:19 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @5e9f23b4'
+Dec 01, 2026 5:06:20 PM javafx.fxml.FXMLLoader$ValueElement processValue
+WARNING: Loading FXML document with JavaFX API of version 26 by JavaFX runtime of version 21.0.13
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press F
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Game: fullscreen=true canvas=920.0x920.0 scale=2.3000 score=Score: 0
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Game: fullscreen=true canvas=920.0x920.0 scale=2.3000 score=Score: 0
+Press F
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press F
+Game: fullscreen=true canvas=920.0x920.0 scale=2.3000 score=Score: 0
+Press ESCAPE
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Windowed game Escape returned to the menu
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press ESCAPE
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Challenge: fullscreen=true Open Grid  |  Collect coins: 0/10 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=true)
+Press ESCAPE
+Challenge: fullscreen=false Open Grid  |  Collect coins: 0/10 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=false)
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press ENTER
+Challenge: fullscreen=false Open Grid  |  Collect coins: 0/10 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=false)
+Press LEFT
+Challenge: fullscreen=false Open Grid  |  Collect coins: 10/10 / Score: 50  |  Campaign: 50 / Level cleared  |  Enter for next level  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=false)
+Press ENTER
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+Press LEFT
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / Game over  |  Tab to retry
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+Press ENTER
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / Game over  |  Tab to retry
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+Press TAB
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+PASS: rendered tail matches the interior sprite across all four seams
+PASS: menu and game fullscreen keyboard and transition checks
+FullscreenKeyboardCheck exited with code 0
+Dec 01, 2026 5:06:44 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @7106e68e'
+First active tick: reverse Right rejected, Up accepted, second Right ignored, head=(3,1)
+Second active tick: reverse Down rejected, Left accepted, head=(2,1)
+PASS: one accepted turn per active tick
+GameControllerInputCheck exited with code 0
+Dec 01, 2026 5:06:47 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @6574b225'
+Dec 01, 2026 5:06:47 PM javafx.fxml.FXMLLoader$ValueElement processValue
+WARNING: Loading FXML document with JavaFX API of version 26 by JavaFX runtime of version 21.0.13
+PASS: separate Classic and Challenge leaderboards
+PASS: fullscreen name focus, validation, Save, Skip, Tab retry, Escape and Back
+PASS: High Scores desktop check
+HighScoresDesktopCheck exited with code 0

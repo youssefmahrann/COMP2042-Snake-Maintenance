@@ -4,6 +4,7 @@ import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.control.TextInputControl;
 import javafx.stage.Stage;
 
 /** Shares fullscreen shortcuts across the menu and the game. */
@@ -30,6 +31,9 @@ final class FullscreenKeys {
 
     private void handle(KeyEvent event) {
         if (event.getCode() == KeyCode.F) {
+            if (event.getTarget() instanceof TextInputControl input && input.isEditable()) {
+                return;
+            }
             stage.setFullScreen(!stage.isFullScreen());
             event.consume();
         } else if (event.getCode() == KeyCode.ESCAPE && (stage.isFullScreen() || justLeftFullscreen)) {

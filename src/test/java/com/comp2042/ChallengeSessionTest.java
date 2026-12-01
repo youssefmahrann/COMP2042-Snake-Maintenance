@@ -1,10 +1,12 @@
 package com.comp2042;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.awt.Point;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,6 +21,35 @@ class ChallengeSessionTest {
     private static final String OPEN_ROUTE = "LLLLLLLLLL";
     private static final String CHICANE_ROUTE = "LLUUUUUURRRDDDD";
     private static final String EDGE_ROUTE = "LLLUUUURRRRRDDDDDDDL";
+
+    @Test
+    void savesOnlyTheFinishedCampaignAndKeepsOneEntryAfterRetry(@TempDir Path directory) throws Exception {
+        CoinDraws random = new CoinDraws();
+        random.level(ChallengeLevel.OPEN_GRID, OPEN_ROUTE, 0);
+        random.level(ChallengeLevel.CHICANE, CHICANE_ROUTE, 0);
+        random.level(ChallengeLevel.EDGE_RELAY, EDGE_ROUTE, 0);
+        random.level(ChallengeLevel.EDGE_RELAY, EDGE_ROUTE, 0);
+        GameSession session = GameSession.challenge(random);
+        ScoreSubmission submission = new ScoreSubmission(java.time.Clock.fixed(java.time.Instant.EPOCH,
+                java.time.ZoneOffset.UTC), () -> new java.util.UUID(0, 1));
+        HighScoreStore store = new HighScoreStore(directory.resolve("scores.json"));
+        play(session, OPEN_ROUTE);
+        assertNull(submission.offer(session));
+        assertTrue(session.advanceLevel());
+        play(session, CHICANE_ROUTE);
+        assertNull(submission.offer(session));
+        assertTrue(session.advanceLevel());
+        play(session, EDGE_ROUTE);
+        var result = submission.offer(session);
+        assertEquals(225, result.score());
+        assertEquals(HighScoreStore.SaveResult.SAVED, store.save(result.entry("Campaign")));
+        session.restart();
+        submission.restart(session);
+        play(session, EDGE_ROUTE);
+        assertNull(submission.offer(session));
+        assertEquals(HighScoreStore.SaveResult.ALREADY_SAVED, store.save(result.entry("Campaign")));
+        assertEquals(List.of(result.entry("Campaign")), store.load().top(HighScore.Mode.CHALLENGE));
+    }
 
     @ParameterizedTest
     @EnumSource(ChallengeLevel.class)

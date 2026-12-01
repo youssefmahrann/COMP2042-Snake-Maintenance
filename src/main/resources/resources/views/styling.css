@@ -64,3 +64,28 @@
     -fx-font-family: "SF Pixelate";
     -fx-font-size: 20;
 }
+
+.leaderboard .label, .score-prompt .label {
+    -fx-font-family: "Arial";
+    -fx-font-size: 14;
+}
+
+.leaderboard .leaderboard-title, .score-prompt .leaderboard-title {
+    -fx-font-family: "SF Pixelate";
+    -fx-font-size: 26;
+    -fx-text-fill: #25351d;
+}
+
+.leaderboard .button, .score-prompt .button {
+    -fx-background-image: none;
+    -fx-background-color: #355729;
+    -fx-font-size: 15;
+    -fx-text-fill: white;
+}
+
+.score-prompt {
+    -fx-padding: 18;
+    -fx-background-color: #feffe4;
+    -fx-border-color: #355729;
+    -fx-border-width: 2;
+}

@@ -1,0 +1,59 @@
+Nov 30, 2026 5:44:05 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @6e2c634b'
+Nov 30, 2026 5:44:05 PM javafx.fxml.FXMLLoader$ValueElement processValue
+WARNING: Loading FXML document with JavaFX API of version 26 by JavaFX runtime of version 21.0.13
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press F
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Game: fullscreen=true canvas=920.0x920.0 scale=2.3000 score=Score: 0
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Game: fullscreen=true canvas=920.0x920.0 scale=2.3000 score=Score: 0
+Press F
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press F
+Game: fullscreen=true canvas=920.0x920.0 scale=2.3000 score=Score: 0
+Press ESCAPE
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Windowed game Escape returned to the menu
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press ESCAPE
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Challenge: fullscreen=true Open Grid  |  Collect coins: 0/5 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+Press ESCAPE
+Challenge: fullscreen=false Open Grid  |  Collect coins: 0/5 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press ENTER
+Challenge: fullscreen=false Open Grid  |  Collect coins: 0/5 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+Press LEFT
+Challenge: fullscreen=false Open Grid  |  Collect coins: 5/5 / Score: 25  |  Campaign: 25 / Level cleared  |  Enter for next level  |  Tab to retry
+Press ENTER
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/8 / Score: 0  |  Campaign: 25 / Arrow keys to move  |  P to pause  |  Tab to retry
+Press LEFT
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/8 / Score: 0  |  Campaign: 25 / Game over  |  Tab to retry
+Press ENTER
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/8 / Score: 0  |  Campaign: 25 / Game over  |  Tab to retry
+Press TAB
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/8 / Score: 0  |  Campaign: 25 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: rendered tail matches the interior sprite across all four seams
+PASS: menu and game fullscreen keyboard and transition checks
+com.comp2042.FullscreenKeyboardCheck exited with code 0
+Nov 30, 2026 5:44:29 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @300ffa5d'
+First active tick: reverse Right rejected, Up accepted, second Right ignored, head=(3,1)
+Second active tick: reverse Down rejected, Left accepted, head=(2,1)
+PASS: one accepted turn per active tick
+com.comp2042.GameControllerInputCheck exited with code 0

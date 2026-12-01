@@ -4,15 +4,19 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.Parent;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
+import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
@@ -24,6 +28,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.function.Consumer;
 
 /** Owns the JavaFX board, sprites, and status display. */
 public class GameView {
@@ -40,6 +45,9 @@ public class GameView {
     private Label scoreLabel;
     private Label challengeObjective;
     private Label challengeOutcome;
+    private Parent boardRoot;
+    private Label scorePromptStatus;
+    private Button saveScoreButton;
 
     private final Stage stage;
     private final double cellSize;
@@ -284,6 +292,72 @@ public class GameView {
             case LEVEL_CLEARED -> "Level cleared  |  Enter for next level  |  Tab to retry";
             case COMPLETE -> "Challenge Complete  |  Final score: " + status.bankedScore() + "  |  Tab to retry";
         });
+    }
+
+    /** Opens a name entry inside the current scene, retaining the active fullscreen stage. */
+    void showScorePrompt(ScoreSubmission.Result result, Consumer<String> save, Runnable skip) {
+        Scene scene = stage.getScene();
+        boardRoot = scene.getRoot();
+        Label title = new Label("New High Score");
+        title.getStyleClass().add("leaderboard-title");
+        Label summary = new Label((result.mode() == HighScore.Mode.CLASSIC ? "Classic" : "Challenge")
+                + " score: " + result.score());
+        TextField name = new TextField();
+        name.setId("highScoreName");
+        name.setPromptText("Player name");
+        Label nameLabel = new Label("Player name");
+        nameLabel.setLabelFor(name);
+        scorePromptStatus = new Label("Enter 1–24 characters.");
+        scorePromptStatus.setId("scorePromptStatus");
+        scorePromptStatus.setWrapText(true);
+        saveScoreButton = new Button("Save");
+        saveScoreButton.setId("saveHighScore");
+        Button skipButton = new Button("Skip");
+        skipButton.setId("skipHighScore");
+        saveScoreButton.setOnAction(event -> save.accept(name.getText()));
+        name.setOnAction(event -> saveScoreButton.fire());
+        skipButton.setOnAction(event -> skip.run());
+        VBox panel = new VBox(8, title, summary, nameLabel, name, scorePromptStatus,
+                new HBox(8, saveScoreButton, skipButton));
+        panel.setId("highScorePrompt");
+        panel.getStyleClass().add("score-prompt");
+        panel.setMaxSize(320, javafx.scene.layout.Region.USE_PREF_SIZE);
+        StackPane overlay = new StackPane();
+        overlay.setFocusTraversable(true);
+        scene.setRoot(overlay);
+        boardRoot.setDisable(true);
+        overlay.getChildren().addAll(boardRoot, panel);
+        scene.getStylesheets().add(HighScoresView.class.getResource("/resources/views/styling.css").toExternalForm());
+        name.requestFocus();
+    }
+
+    boolean isScorePromptOpen() {
+        return boardRoot != null;
+    }
+
+    /** Displays a leaderboard lookup failure beside the terminal score. */
+    void showScoreNotice(String message) {
+        scoreLabel.setText(scoreLabel.getText() + "\n" + message);
+    }
+
+    boolean isShowing() {
+        return stage.isShowing();
+    }
+
+    void scorePromptStatus(String message, boolean saving) {
+        scorePromptStatus.setText(message);
+        saveScoreButton.setDisable(saving);
+    }
+
+    void closeScorePrompt() {
+        if (boardRoot != null) {
+            Scene scene = stage.getScene();
+            ((StackPane) scene.getRoot()).getChildren().remove(boardRoot);
+            boardRoot.setDisable(false);
+            scene.setRoot(boardRoot);
+            scene.getStylesheets().remove(HighScoresView.class.getResource("/resources/views/styling.css").toExternalForm());
+            boardRoot = null;
+        }
     }
 
 }

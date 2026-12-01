@@ -14,6 +14,8 @@ import java.io.File;
 public class GameController {
     private final GameSession session;
     private final GameView gameView;
+    private final ViewManager views;
+    private final ScoreSubmission scoreSubmission = new ScoreSubmission();
     private String coinSoundPath = "resources/views/res/coinSound.wav";
 
     private KeyCode key = KeyCode.LEFT;
@@ -27,8 +29,13 @@ public class GameController {
     }
 
     public GameController(GameSession session, GameView gameView) {
+        this(session, gameView, null);
+    }
+
+    GameController(GameSession session, GameView gameView, ViewManager views) {
         this.session = session;
         this.gameView = gameView;
+        this.views = views;
         animation.setCycleCount(Animation.INDEFINITE);
         animation.setRate(session.movementRate());
     }
@@ -60,9 +67,13 @@ public class GameController {
             gameView.renderBoard();
         }
         refreshStatus();
+        offerHighScore();
     }
 
     public void handle(KeyEvent event) {
+        if (gameView.isScorePromptOpen() && event.getCode() != KeyCode.ESCAPE) {
+            return;
+        }
         boolean acceptsTurns = !session.isWon() && !challengeEndedInFailure();
         if (event.getCode().isArrowKey() && acceptsTurns) animation.play();
 
@@ -78,7 +89,9 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
+            discardScorePrompt();
             session.restart();
+            scoreSubmission.restart(session);
             resetPresentation();
             if (session.challengeStatus() != null) {
                 event.consume();
@@ -91,11 +104,65 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
+            discardScorePrompt();
             if (session.challengeStatus() != null) {
                 animation.stop();
             }
-            Main.getViewManager().showMenu();
+            (views == null ? Main.getViewManager() : views).showMenu();
         }
+    }
+
+    private void offerHighScore() {
+        if (views == null) {
+            return;
+        }
+        ScoreSubmission.Result result = scoreSubmission.offer(session);
+        if (result == null) {
+            return;
+        }
+        int request = scoreSubmission.beginRequest();
+        views.loadScores((board, error) -> {
+            if (!currentScoreRequest(request)) {
+                return;
+            }
+            if (error != null) {
+                gameView.showScoreNotice("Could not check high scores. Your score was not saved.");
+            } else if (board.qualifies(result.entry("Player"))) {
+                gameView.showScorePrompt(result, name -> saveHighScore(request, result, name), this::discardScorePrompt);
+            }
+        });
+    }
+
+    private void saveHighScore(int request, ScoreSubmission.Result result, String name) {
+        HighScore entry;
+        try {
+            entry = result.entry(name);
+        } catch (IllegalArgumentException invalid) {
+            gameView.scorePromptStatus(invalid.getMessage(), false);
+            return;
+        }
+        gameView.scorePromptStatus("Saving…", true);
+        views.saveScore(entry, (outcome, error) -> {
+            if (!currentScoreRequest(request)) {
+                return;
+            }
+            if (error != null) {
+                gameView.scorePromptStatus("Could not save. Try again or skip.", false);
+            } else if (outcome == HighScoreStore.SaveResult.NOT_QUALIFIED) {
+                gameView.scorePromptStatus("This score no longer qualifies. Select Skip to close.", true);
+            } else {
+                discardScorePrompt();
+            }
+        });
+    }
+
+    private boolean currentScoreRequest(int request) {
+        return scoreSubmission.isCurrentRequest(request) && gameView.isShowing();
+    }
+
+    private void discardScorePrompt() {
+        scoreSubmission.discardRequest();
+        gameView.closeScorePrompt();
     }
 
     private boolean valKey(KeyCode requested) {

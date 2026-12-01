@@ -17,6 +17,13 @@ public class Main extends Application {
         launch(args);
     }
 
+    @Override
+    public void stop() {
+        if (viewManager != null) {
+            viewManager.stopScoreWorker();
+        }
+    }
+
     public static ViewManager getViewManager() {
         return viewManager;
     }

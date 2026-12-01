@@ -12,7 +12,11 @@ public class MainMenuController {
 
     private Scene gameScene;
 
-    private ViewManager viewManager = Main.getViewManager();
+    private final ViewManager viewManager;
+
+    MainMenuController(ViewManager viewManager) {
+        this.viewManager = viewManager;
+    }
 
     public void handleStart() {
         launch(new GameSession(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY));
@@ -34,7 +38,7 @@ public class MainMenuController {
 
     private void launchSnake(Stage gameStage, GameSession session) {
         GameView gameView = new GameView(X_VALUE, Y_VALUE, gameStage, session::board);
-        GameController controller = new GameController(session, gameView);
+        GameController controller = new GameController(session, gameView, viewManager);
 
         gameScene = gameView.createScene(session.challengeStatus() != null);
         gameScene.setOnKeyPressed(controller::handle);
@@ -44,6 +48,11 @@ public class MainMenuController {
 
     public ViewManager getViewManager() {
         return viewManager;
+    }
+
+    /** Shows the local Classic and Challenge leaderboard tabs. */
+    public void handleHighScores() {
+        viewManager.showHighScores();
     }
 
 }

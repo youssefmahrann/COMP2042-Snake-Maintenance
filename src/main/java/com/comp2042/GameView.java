@@ -12,6 +12,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
@@ -28,6 +29,7 @@ import java.util.function.Supplier;
 public class GameView {
     private static final String SPRITE_PATH = "/resources/views/res/";
     private static final double PADDING = 20;
+    private static final double CHALLENGE_HUD_HEIGHT = 112;
     private static final Color BOARD_COLOR = Color.web("feffe4");
 
     private Canvas gridCanvas;
@@ -36,6 +38,8 @@ public class GameView {
     private Label gameOverLabel;
     private Label gameWonLabel;
     private Label scoreLabel;
+    private Label challengeObjective;
+    private Label challengeOutcome;
 
     private final Stage stage;
     private final double cellSize;
@@ -66,6 +70,11 @@ public class GameView {
 
     /** Creates the scene and lays out the board and status labels. */
     public Scene createScene() {
+        return createScene(false);
+    }
+
+    /** Creates the board scene, with space for progress and instructions in Challenge Mode. */
+    Scene createScene(boolean challenge) {
         gridCanvas = new Canvas(boardWidth, boardHeight);
         gc = gridCanvas.getGraphicsContext2D();
 
@@ -85,16 +94,30 @@ public class GameView {
         scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
-        StackPane pane = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel);
-        pane.setPadding(new Insets(PADDING));
-        StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
-        StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
-        StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
+        Scene scene;
+        if (challenge) {
+            challengeObjective = challengeLabel("challengeObjective");
+            challengeOutcome = challengeLabel("challengeOutcome");
+            VBox hud = new VBox(4, challengeObjective, scoreLabel, challengeOutcome);
+            hud.setAlignment(Pos.CENTER);
+            hud.setMinHeight(CHALLENGE_HUD_HEIGHT);
+            VBox viewport = new VBox(gridCanvas, hud);
+            viewport.setAlignment(Pos.CENTER);
+            viewport.setPadding(new Insets(PADDING));
+            scene = new Scene(viewport, boardWidth + 2 * PADDING,
+                    boardHeight + 2 * PADDING + CHALLENGE_HUD_HEIGHT);
+        } else {
+            StackPane pane = new StackPane(gridCanvas, gameOverLabel, gameWonLabel, scoreLabel);
+            pane.setPadding(new Insets(PADDING));
+            StackPane.setAlignment(gameOverLabel, Pos.TOP_CENTER);
+            StackPane.setAlignment(gameWonLabel, Pos.TOP_CENTER);
+            StackPane.setAlignment(scoreLabel, Pos.BOTTOM_CENTER);
+            scene = new Scene(pane, boardWidth, boardHeight);
+        }
         stage.fullScreenProperty().addListener((property, wasFullscreen, fullscreen) -> {
             resizeBoard(fullscreen);
             renderBoard();
         });
-        Scene scene = new Scene(pane, boardWidth, boardHeight);
         FullscreenKeys.install(stage, scene);
         return scene;
     }
@@ -106,8 +129,9 @@ public class GameView {
                     stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight())
                     .stream().findFirst().orElse(Screen.getPrimary());
             Rectangle2D bounds = screen.getBounds();
+            double hudHeight = challengeObjective == null ? 0 : CHALLENGE_HUD_HEIGHT;
             scale = fitScale(boardWidth, boardHeight,
-                    bounds.getWidth() - 2 * PADDING, bounds.getHeight() - 2 * PADDING);
+                    bounds.getWidth() - 2 * PADDING, bounds.getHeight() - 2 * PADDING - hudHeight);
         }
 
         gridCanvas.setWidth(boardWidth * scale);
@@ -117,7 +141,7 @@ public class GameView {
         int statusSize = enabled ? 50 : 15;
         gameOverLabel.setStyle("-fx-font-size: " + statusSize + ";");
         gameWonLabel.setStyle("-fx-font-size: " + statusSize + ";");
-        scoreLabel.setStyle("-fx-font-size: " + (enabled ? 35 : 15) + ";");
+        scoreLabel.setStyle("-fx-font-size: " + (enabled && challengeObjective == null ? 35 : 15) + ";");
     }
 
     /** Chooses the existing windowed cell size for the board height. */
@@ -163,7 +187,8 @@ public class GameView {
     private void drawBody(List<Point> body, int index, int heading) {
         Point point = body.get(index);
         if (index == 0) {
-            drawSprite(tailSprite, point, body.size() == 1 ? heading : tailAngle(point, body.get(1)));
+            drawSprite(tailSprite, point, body.size() == 1 ? heading
+                    : tailAngle(point, body.get(1), turnArray.length, turnArray[0].length));
             turnArray[point.x][point.y] = 0;
             return;
         }
@@ -182,15 +207,17 @@ public class GameView {
         gc.drawImage(rotated, point.x * cellSize, point.y * cellSize, cellSize, cellSize);
     }
 
-    /** Finds the existing tail orientation from the adjacent body segment. */
-    static int tailAngle(Point tail, Point next) {
-        if (next.x == tail.x && next.y == tail.y - 1) {
+    /** Finds the tail orientation, including connections across a board seam. */
+    static int tailAngle(Point tail, Point next, int width, int height) {
+        int dx = next.x - tail.x;
+        int dy = next.y - tail.y;
+        if (dx == 0 && (dy == -1 || (height > 2 && dy == height - 1))) {
             return 0;
         }
-        if (next.x == tail.x && next.y == tail.y + 1) {
+        if (dx == 0 && (dy == 1 || (height > 2 && dy == 1 - height))) {
             return 180;
         }
-        return next.x == tail.x - 1 && next.y == tail.y ? 270 : 90;
+        return dy == 0 && (dx == -1 || (width > 2 && dx == width - 1)) ? 270 : 90;
     }
 
     /** Records an accepted turn at the current head cell. */
@@ -236,6 +263,27 @@ public class GameView {
         scoreLabel.setText("Score: " + score);
         gameWonLabel.setVisible(won);
         gameOverLabel.setVisible(dead);
+    }
+
+    private static Label challengeLabel(String id) {
+        Label label = new Label();
+        label.setId(id);
+        label.setFont(new Font("Arial", 15));
+        label.setWrapText(true);
+        return label;
+    }
+
+    /** Displays the Challenge objective, score and available action. */
+    void updateChallengeStatus(int score, GameSession.ChallengeStatus status) {
+        challengeObjective.setText(status.level() + "  |  Collect coins: " + status.collected() + "/" + status.quota());
+        scoreLabel.setText("Score: " + score + "  |  Campaign: " + status.bankedScore());
+        challengeOutcome.setText(switch (status.outcome()) {
+            case ACTIVE -> "Arrow keys to move  |  P to pause  |  Tab to retry";
+            case COLLISION -> "Game over  |  Tab to retry";
+            case NO_REACHABLE_COIN -> "No reachable coin  |  Tab to retry";
+            case LEVEL_CLEARED -> "Level cleared  |  Enter for next level  |  Tab to retry";
+            case COMPLETE -> "Challenge Complete  |  Final score: " + status.bankedScore() + "  |  Tab to retry";
+        });
     }
 
 }

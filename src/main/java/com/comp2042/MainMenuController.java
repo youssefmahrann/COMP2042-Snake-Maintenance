@@ -15,23 +15,31 @@ public class MainMenuController {
     private ViewManager viewManager = Main.getViewManager();
 
     public void handleStart() {
+        launch(new GameSession(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY));
+    }
+
+    /** Opens the first Challenge level from the main menu. */
+    public void handleChallenge() {
+        launch(GameSession.challenge());
+    }
+
+    private void launch(GameSession session) {
         viewManager.initGameStage();
 
         Stage gameStage = viewManager.getGameStage();
-        launchSnake(gameStage);
+        launchSnake(gameStage, session);
         gameStage.setScene(gameScene);
         viewManager.showGame();
     }
 
-    private void launchSnake(Stage gameStage) {
-        GameSession session = new GameSession(X_VALUE, Y_VALUE, POWER_UP, DIFFICULTY);
+    private void launchSnake(Stage gameStage, GameSession session) {
         GameView gameView = new GameView(X_VALUE, Y_VALUE, gameStage, session::board);
         GameController controller = new GameController(session, gameView);
 
-        gameScene = gameView.createScene();
+        gameScene = gameView.createScene(session.challengeStatus() != null);
         gameScene.setOnKeyPressed(controller::handle);
         gameView.renderBoard();
-        gameView.updateStatus(session.score(), session.isWon(), session.isDead());
+        controller.refreshStatus();
     }
 
     public ViewManager getViewManager() {

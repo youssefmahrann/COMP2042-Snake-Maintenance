@@ -8,10 +8,14 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
+import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.awt.Point;
+import java.util.List;
+import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -84,7 +88,37 @@ public final class FullscreenKeyboardCheck {
                 System.out.println("Windowed game Escape returned to the menu");
             },
             this::startGame,
-            () -> checkGame(false)
+            () -> checkGame(false),
+            () -> press(KeyCode.ESCAPE),
+            () -> press(KeyCode.F),
+            () -> {
+                checkMenu(true);
+                ((Button) menu().getScene().lookup("#btn_challenge")).fire();
+                views.getGameStage().requestFocus();
+            },
+            () -> checkChallenge(true, "Open Grid", "0/10", "Arrow keys"),
+            () -> press(KeyCode.ESCAPE),
+            () -> checkChallenge(false, "Open Grid", "0/10", "Arrow keys"),
+            () -> press(KeyCode.ESCAPE),
+            () -> checkMenu(false),
+            this::startScriptedChallenge,
+            () -> press(KeyCode.ENTER),
+            () -> checkChallenge(false, "Open Grid", "0/10", "Arrow keys"),
+            () -> press(KeyCode.LEFT),
+            () -> {},
+            () -> {},
+            () -> {},
+            () -> checkChallenge(false, "Open Grid", "10/10", "Level cleared"),
+            () -> press(KeyCode.ENTER),
+            () -> checkChallenge(false, "Chicane", "0/15", "Arrow keys"),
+            () -> press(KeyCode.LEFT),
+            () -> {},
+            () -> checkChallenge(false, "Chicane", "0/15", "Game over"),
+            () -> press(KeyCode.ENTER),
+            () -> checkChallenge(false, "Chicane", "0/15", "Game over"),
+            () -> press(KeyCode.TAB),
+            () -> checkChallenge(false, "Chicane", "0/15", "Arrow keys"),
+            this::checkWrappedTailSprites
         };
     }
 
@@ -120,6 +154,92 @@ public final class FullscreenKeyboardCheck {
         views.getGameStage().requestFocus();
     }
 
+    /** Uses predictable coins with the same controller and view as the menu launch. */
+    private void startScriptedChallenge() {
+        GameSession session = GameSession.challenge(new Random(0) {
+            private int next;
+
+            @Override
+            public int nextInt(int bound) {
+                int draw = next++;
+                return draw < 19 && draw % 2 == 0 ? 205 - draw / 2 : 0;
+            }
+        });
+        views.initGameStage();
+        Stage stage = views.getGameStage();
+        GameView view = new GameView(20, 20, stage, session::board);
+        GameController controller = new GameController(session, view);
+        Scene scene = view.createScene(true);
+        scene.setOnKeyPressed(controller::handle);
+        stage.setScene(scene);
+        controller.refreshStatus();
+        view.renderBoard();
+        views.showGame();
+        stage.requestFocus();
+    }
+
+    private void checkChallenge(boolean fullscreen, String level, String progress, String outcome) {
+        Stage stage = views.getGameStage();
+        require(stage.isShowing() && stage.isFullScreen() == fullscreen, "Unexpected Challenge display mode");
+        Scene scene = stage.getScene();
+        Label objective = (Label) scene.lookup("#challengeObjective");
+        Label feedback = (Label) scene.lookup("#challengeOutcome");
+        Label score = (Label) scene.lookup("#scoreLabel");
+        Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().getFirst();
+        double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
+        require(fullscreen ? scale > 1 : scale == 1, "Unexpected Challenge canvas scale");
+        require(objective.getText().contains(level) && objective.getText().contains(progress)
+                        && feedback.getText().contains(outcome) && score.getText().contains("Campaign:"),
+                "Unexpected Challenge HUD: " + objective.getText() + " / " + feedback.getText());
+        int wallY = level.equals("Open Grid") ? 5 : 10;
+        var pixels = canvas.snapshot(null, null).getPixelReader();
+        double cell = GameView.baseCellSize(20) * scale;
+        require(Color.BLACK.equals(pixels.getColor((int) (4.5 * cell), (int) ((wallY + 0.5) * cell))),
+                "Expected a visible obstacle in " + level + " with fullscreen=" + fullscreen);
+        require(Color.web("feffe4").equals(pixels.getColor((int) (2.9 * cell), (int) (2.9 * cell))),
+                "Expected a visible floor tile in " + level + " with fullscreen=" + fullscreen);
+        for (var node : new javafx.scene.Node[]{canvas, objective, feedback, score}) {
+            Bounds bounds = node.localToScene(node.getBoundsInLocal());
+            require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
+                    && bounds.getMaxX() <= scene.getWidth() + 1
+                    && bounds.getMaxY() <= scene.getHeight() + 1, "Challenge content outside the viewport");
+        }
+        System.out.printf("Challenge: fullscreen=%s %s / %s / %s%n",
+                fullscreen, objective.getText(), score.getText(), feedback.getText());
+        System.out.printf("PASS: %s obstacle and floor pixels (fullscreen=%s)%n", level, fullscreen);
+    }
+
+    /** Compares the rendered tail at each seam with the equivalent interior connection. */
+    private void checkWrappedTailSprites() {
+        Point center = new Point(5, 5);
+        checkTail(new Point(0, 5), new Point(19, 5), center, new Point(4, 5));
+        checkTail(new Point(19, 5), new Point(0, 5), center, new Point(6, 5));
+        checkTail(new Point(5, 0), new Point(5, 19), center, new Point(5, 4));
+        checkTail(new Point(5, 19), new Point(5, 0), center, new Point(5, 6));
+        System.out.println("PASS: rendered tail matches the interior sprite across all four seams");
+    }
+
+    private void checkTail(Point tail, Point next, Point referenceTail, Point referenceNext) {
+        require(java.util.Arrays.equals(tailPixels(tail, next), tailPixels(referenceTail, referenceNext)),
+                "Wrapped tail sprite differs from its interior equivalent at " + tail);
+    }
+
+    private int[] tailPixels(Point tail, Point next) {
+        int size = GameView.baseCellSize(20);
+        GameView view = new GameView(20, 20, new Stage(),
+                () -> new GameSession.Board(new Point(10, 10), List.of(tail, next), 90, null, List.of()));
+        Canvas canvas = (Canvas) view.createScene().getRoot().getChildrenUnmodifiable().getFirst();
+        view.renderBoard();
+        var pixels = canvas.snapshot(null, null).getPixelReader();
+        int[] result = new int[size * size];
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                result[y * size + x] = pixels.getArgb(tail.x * size + x, tail.y * size + y);
+            }
+        }
+        return result;
+    }
+
     private void press(KeyCode key) {
         System.out.println("Press " + key);
         robot.keyType(key);
@@ -135,7 +255,7 @@ public final class FullscreenKeyboardCheck {
         double scale = pane.getScaleX();
         require(Math.abs(scale - pane.getScaleY()) < 0.001, "Menu scale is uneven");
         require(fullscreen ? scale > 1 : scale == 1, "Unexpected menu scale");
-        for (var node : new javafx.scene.Node[]{pane, title, start}) {
+        for (var node : new javafx.scene.Node[]{pane, title, start, scene.lookup("#btn_challenge")}) {
             Bounds bounds = node.localToScene(node.getBoundsInLocal());
             require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
                     && bounds.getMaxX() <= scene.getWidth() + 1

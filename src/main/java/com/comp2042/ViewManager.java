@@ -4,12 +4,17 @@ import javafx.fxml.FXMLLoader;
 import javafx.application.Platform;
 import javafx.scene.Group;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.Scene;
 import javafx.scene.Parent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.image.Image;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Polygon;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -25,6 +30,8 @@ public class ViewManager {
     private Stage gameStage;
     private Scene mainScene;
     private Parent menuRoot;
+    private Button classicMenuChoice;
+    private Label menuHighScore;
     private HighScoresView highScoresView;
     private int scoresVisit;
     private final HighScoreStore scores;
@@ -72,6 +79,8 @@ public class ViewManager {
         primaryStage.setTitle("Snake Game");
         protectPendingScore(primaryStage);
         primaryStage.show();
+        classicMenuChoice.requestFocus();
+        refreshMenuHighScore();
     }
 
     /** Opens the local scores screen and loads the file without blocking JavaFX. */
@@ -104,6 +113,7 @@ public class ViewManager {
         if (button != null) {
             button.requestFocus();
         }
+        refreshMenuHighScore();
     }
 
     void loadScores(BiConsumer<HighScoreStore.Board, Exception> callback) {
@@ -173,12 +183,27 @@ public class ViewManager {
     private Scene createMenuScene(AnchorPane menu) {
         double width = menu.getPrefWidth();
         double height = menu.getPrefHeight();
+        ArcadeSprites.menuScreen(((Canvas) menu.lookup("#crtMenuScreen")).getGraphicsContext2D());
+        ArcadeSprites.menuTitle(((Canvas) menu.lookup("#title")).getGraphicsContext2D());
+        classicMenuChoice = (Button) menu.lookup("#btn_start");
+        menuHighScore = (Label) menu.lookup("#menuHighScore");
+        for (String id : new String[]{"#btn_start", "#btn_challenge", "#btn_high_scores"}) {
+            Button choice = (Button) menu.lookup(id);
+            Polygon arrow = new Polygon(0, 0, 8, 5, 0, 10);
+            arrow.setFill(Color.web("#ffad35"));
+            arrow.visibleProperty().bind(choice.focusedProperty());
+            choice.setGraphic(arrow);
+            choice.setOnMouseEntered(event -> choice.requestFocus());
+        }
         StackPane viewport = new StackPane(new Group(menu));
-        viewport.setStyle("-fx-background-color: white;");
+        viewport.getStyleClass().add("arcade");
         Scene scene = new Scene(viewport, width, height);
+        scene.getStylesheets().add(Main.class.getResource("/resources/views/styling.css").toExternalForm());
         Runnable resize = () -> {
-            double scale = primaryStage.isFullScreen() && scene.getWidth() > 0 && scene.getHeight() > 0
-                    ? GameView.fitScale(width, height, scene.getWidth(), scene.getHeight()) : 1;
+            double scale = GameView.fitScale(width, height, scene.getWidth(), scene.getHeight());
+            if (!primaryStage.isFullScreen()) {
+                scale = Math.min(1, scale);
+            }
             menu.setScaleX(scale);
             menu.setScaleY(scale);
         };
@@ -196,6 +221,17 @@ public class ViewManager {
     /** Returns to the menu in the game's current display mode. */
     public void showMenu() {
         showScreen(gameStage, primaryStage);
+        classicMenuChoice.requestFocus();
+        refreshMenuHighScore();
+    }
+
+    private void refreshMenuHighScore() {
+        loadScores((board, error) -> {
+            if (error == null) {
+                int highScore = board.entries().stream().mapToInt(HighScore::score).max().orElse(0);
+                menuHighScore.setText(String.format(java.util.Locale.ROOT, "%07d", highScore));
+            }
+        });
     }
 
     private static void showScreen(Stage previous, Stage next) {

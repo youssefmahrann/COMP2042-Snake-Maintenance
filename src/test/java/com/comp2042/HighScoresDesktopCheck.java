@@ -63,21 +63,31 @@ public final class HighScoresDesktopCheck {
             () -> press(KeyCode.F),
             () -> {
                 require(menu().isFullScreen(), "Menu did not enter fullscreen");
+                require(((Label) menu().getScene().lookup("#menuHighScore")).getText().equals("0000250"),
+                        "Menu HI-SCORE did not reflect the stored result");
                 click(menu(), "#btn_high_scores");
             },
             () -> {
                 require(menu().isFullScreen(), "Leaderboard did not retain fullscreen");
                 require(table(menu(), "#classicScores").getItems().isEmpty(), "Classic board should start empty");
+                checkLeaderboardLayout();
                 tabs().getSelectionModel().select(1);
             },
             () -> {
-                require(table(menu(), "#challengeScores").getItems().size() == 1, "Missing Challenge score");
+                var challenge = table(menu(), "#challengeScores");
+                require(challenge.getItems().size() == 1, "Missing Challenge score");
+                require(challenge.getColumns().stream().map(column -> column.getText()).toList()
+                        .equals(java.util.List.of("RANK", "NAME", "SCORE")), "Unexpected arcade table columns");
+                String date = Instant.EPOCH.atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString();
+                require(((Label) menu().getScene().lookup("#highScoreDate")).getText().endsWith(date),
+                        "Selected score date was not retained");
                 System.out.println("PASS: separate Classic and Challenge leaderboards");
                 press(KeyCode.ESCAPE);
             },
             () -> {
                 require(!menu().isFullScreen() && menu().getScene().lookup("#highScoreModes") != null,
                         "Fullscreen Escape should leave the leaderboard open");
+                checkLeaderboardLayout();
                 press(KeyCode.ESCAPE);
             },
             () -> {
@@ -97,7 +107,8 @@ public final class HighScoresDesktopCheck {
             },
             () -> {
                 TextField field = (TextField) game().getScene().lookup("#highScoreName");
-                require(field.getText().equals("f") && game().isFullScreen(), "F was not typed into the name field");
+                require(field.getText().equalsIgnoreCase("f") && game().isFullScreen(),
+                        "F was not typed into the name field without leaving fullscreen");
                 field.setText(" Faye ");
                 press(KeyCode.ENTER);
             },
@@ -175,6 +186,18 @@ public final class HighScoresDesktopCheck {
 
     private TabPane tabs() {
         return (TabPane) menu().getScene().lookup("#highScoreModes");
+    }
+
+    private void checkLeaderboardLayout() {
+        Scene scene = menu().getScene();
+        require(scene.getRoot().getStyleClass().contains("arcade"), "Leaderboard theme missing");
+        for (var node : new javafx.scene.Node[]{tabs(), scene.lookup("#highScoresStatus"),
+                scene.lookup("#highScoresBack")}) {
+            var bounds = node.localToScene(node.getBoundsInLocal());
+            require(bounds.getMinX() >= 0 && bounds.getMinY() >= 0 && bounds.getMaxX() <= scene.getWidth() + 1
+                    && bounds.getMaxY() <= scene.getHeight() + 1, "Leaderboard control clips: " + node.getId());
+        }
+        System.out.println("PASS: leaderboard controls fit, fullscreen=" + menu().isFullScreen());
     }
 
     @SuppressWarnings("unchecked")

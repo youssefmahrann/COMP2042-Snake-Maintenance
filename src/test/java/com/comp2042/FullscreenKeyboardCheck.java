@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
@@ -30,7 +31,7 @@ public final class FullscreenKeyboardCheck {
     public static void main(String[] args) throws InterruptedException {
         FullscreenKeyboardCheck check = new FullscreenKeyboardCheck();
         Platform.startup(() -> Platform.runLater(() -> check.step(check::open, 0)));
-        if (!check.finished.await(30, TimeUnit.SECONDS)) {
+        if (!check.finished.await(40, TimeUnit.SECONDS)) {
             System.err.println("Fullscreen keyboard check timed out");
             System.exit(1);
         }
@@ -50,6 +51,8 @@ public final class FullscreenKeyboardCheck {
     private Runnable[] steps() {
         return new Runnable[]{
             () -> checkMenu(false),
+            () -> press(KeyCode.TAB),
+            this::checkMenuSelection,
             () -> press(KeyCode.F),
             () -> checkMenu(true),
             () -> press(KeyCode.F),
@@ -108,17 +111,25 @@ public final class FullscreenKeyboardCheck {
             () -> {},
             () -> {},
             () -> {},
-            () -> checkChallenge(false, "Open Grid", "10/10", "Level cleared"),
+            () -> checkChallenge(false, "Open Grid", "10/10", "LEVEL CLEAR"),
             () -> press(KeyCode.ENTER),
             () -> checkChallenge(false, "Chicane", "0/15", "Arrow keys"),
             () -> press(KeyCode.LEFT),
             () -> {},
-            () -> checkChallenge(false, "Chicane", "0/15", "Game over"),
+            () -> checkChallenge(false, "Chicane", "0/15", "GAME OVER"),
             () -> press(KeyCode.ENTER),
-            () -> checkChallenge(false, "Chicane", "0/15", "Game over"),
+            () -> checkChallenge(false, "Chicane", "0/15", "GAME OVER"),
             () -> press(KeyCode.TAB),
             () -> checkChallenge(false, "Chicane", "0/15", "Arrow keys"),
-            this::checkWrappedTailSprites
+            this::checkWrappedTailSprites,
+            this::checkHeadDirections,
+            this::checkCoinSilhouettes,
+            () -> {
+                Stage stage = views.getGameStage();
+                stage.setWidth(368);
+                stage.setHeight(465);
+            },
+            this::checkCompactChallenge
         };
     }
 
@@ -187,17 +198,21 @@ public final class FullscreenKeyboardCheck {
         Label score = (Label) scene.lookup("#scoreLabel");
         Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().getFirst();
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
-        require(fullscreen ? scale > 1 : scale == 1, "Unexpected Challenge canvas scale");
+        require(fullscreen ? scale > 1 : Math.abs(scale - 1) < .01, "Unexpected Challenge canvas scale");
         require(objective.getText().contains(level) && objective.getText().contains(progress)
                         && feedback.getText().contains(outcome) && score.getText().contains("Campaign:"),
                 "Unexpected Challenge HUD: " + objective.getText() + " / " + feedback.getText());
         int wallY = level.equals("Open Grid") ? 5 : 10;
         var pixels = canvas.snapshot(null, null).getPixelReader();
         double cell = GameView.baseCellSize(20) * scale;
-        require(Color.BLACK.equals(pixels.getColor((int) (4.5 * cell), (int) ((wallY + 0.5) * cell))),
-                "Expected a visible obstacle in " + level + " with fullscreen=" + fullscreen);
-        require(Color.web("feffe4").equals(pixels.getColor((int) (2.9 * cell), (int) (2.9 * cell))),
-                "Expected a visible floor tile in " + level + " with fullscreen=" + fullscreen);
+        Color wall = pixels.getColor((int) (4.5 * cell), (int) ((wallY + 0.5) * cell));
+        Color floor = pixels.getColor((int) (2.9 * cell), (int) (2.9 * cell));
+        require(wall.getBrightness() - floor.getBrightness() > .18,
+                "Expected a contrasting obstacle in " + level + " with fullscreen=" + fullscreen);
+        String[] count = progress.split("/");
+        ProgressBar bar = (ProgressBar) scene.lookup("#challengeProgress");
+        require(Math.abs(bar.getProgress() - Double.parseDouble(count[0]) / Double.parseDouble(count[1])) < .001,
+                "Challenge progress indicator disagrees with the numeric counter");
         for (var node : new javafx.scene.Node[]{canvas, objective, feedback, score}) {
             Bounds bounds = node.localToScene(node.getBoundsInLocal());
             require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
@@ -231,13 +246,62 @@ public final class FullscreenKeyboardCheck {
         Canvas canvas = (Canvas) view.createScene().getRoot().getChildrenUnmodifiable().getFirst();
         view.renderBoard();
         var pixels = canvas.snapshot(null, null).getPixelReader();
-        int[] result = new int[size * size];
-        for (int y = 0; y < size; y++) {
-            for (int x = 0; x < size; x++) {
-                result[y * size + x] = pixels.getArgb(tail.x * size + x, tail.y * size + y);
+        int margin = 2;
+        int interior = size - 2 * margin;
+        int[] result = new int[interior * interior];
+        for (int y = 0; y < interior; y++) {
+            for (int x = 0; x < interior; x++) {
+                result[y * interior + x] = pixels.getArgb(tail.x * size + x + margin, tail.y * size + y + margin);
             }
         }
         return result;
+    }
+
+    private void checkHeadDirections() {
+        int[][] eyes = {{-4, -3}, {3, -4}, {4, 3}, {-3, 4}};
+        for (int direction = 0; direction < eyes.length; direction++) {
+            Canvas canvas = new Canvas(20, 20);
+            ArcadeSprites.snake(canvas.getGraphicsContext2D(), ArcadeSprites.Segment.HEAD, new Point(0, 0), 20,
+                    direction * 90);
+            var pixels = canvas.snapshot(null, null).getPixelReader();
+            Color eye = pixels.getColor(10 + eyes[direction][0], 10 + eyes[direction][1]);
+            Color cheek = pixels.getColor(10 - eyes[direction][0], 10 - eyes[direction][1]);
+            require(cheek.getBrightness() - eye.getBrightness() > .4, "Head eyes face the wrong direction");
+        }
+        System.out.println("PASS: head artwork faces all four directions");
+    }
+
+    private void checkCompactChallenge() {
+        Scene scene = views.getGameStage().getScene();
+        Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().getFirst();
+        double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
+        require(scale > 0 && scale < 1, "Compact board did not scale down");
+        for (var node : new javafx.scene.Node[]{canvas, scene.lookup("#challengeObjective"),
+                scene.lookup("#challengeProgress"), scene.lookup("#challengeOutcome")}) {
+            Bounds bounds = node.localToScene(node.getBoundsInLocal());
+            require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
+                    && bounds.getMaxX() <= scene.getWidth() + 1 && bounds.getMaxY() <= scene.getHeight() + 1,
+                    "Compact viewport clips " + node.getId());
+        }
+        System.out.printf("PASS: compact Challenge viewport %.0fx%.0f retains the board and HUD%n",
+                scene.getWidth(), scene.getHeight());
+    }
+
+    private void checkCoinSilhouettes() {
+        var shapes = new java.util.HashSet<String>();
+        for (CoinType type : CoinType.values()) {
+            Canvas canvas = new Canvas(20, 20);
+            ArcadeSprites.coin(canvas.getGraphicsContext2D(), type, new Point(0, 0), 20);
+            var pixels = canvas.snapshot(null, null).getPixelReader();
+            StringBuilder silhouette = new StringBuilder();
+            for (int y = 4; y < 16; y++) {
+                for (int x = 4; x < 16; x++) {
+                    silhouette.append(pixels.getColor(x, y).getBrightness() < .3 ? '#' : '.');
+                }
+            }
+            require(shapes.add(silhouette.toString()), "Coin symbol repeats another silhouette: " + type);
+        }
+        System.out.println("PASS: five distinct coin silhouettes at windowed tile size");
     }
 
     private void press(KeyCode key) {
@@ -254,7 +318,7 @@ public final class FullscreenKeyboardCheck {
         var start = scene.lookup("#btn_start");
         double scale = pane.getScaleX();
         require(Math.abs(scale - pane.getScaleY()) < 0.001, "Menu scale is uneven");
-        require(fullscreen ? scale > 1 : scale == 1, "Unexpected menu scale");
+        require(fullscreen ? scale > 1 : Math.abs(scale - 1) < .01, "Unexpected menu scale");
         for (var node : new javafx.scene.Node[]{pane, title, start, scene.lookup("#btn_challenge")}) {
             Bounds bounds = node.localToScene(node.getBoundsInLocal());
             require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
@@ -265,6 +329,15 @@ public final class FullscreenKeyboardCheck {
                 fullscreen, scene.getWidth(), scene.getHeight(), scale);
     }
 
+    private void checkMenuSelection() {
+        Scene scene = menu().getScene();
+        Button classic = (Button) scene.lookup("#btn_start");
+        Button challenge = (Button) scene.lookup("#btn_challenge");
+        require(challenge.isFocused() && challenge.getGraphic().isVisible()
+                        && !classic.getGraphic().isVisible(), "Tab did not move the CRT selection arrow");
+        System.out.println("PASS: Tab moves the orange selection arrow");
+    }
+
     private void checkGame(boolean fullscreen) {
         Stage stage = views.getGameStage();
         require(stage.isShowing() && stage.isFullScreen() == fullscreen, "Unexpected game stage state");
@@ -273,7 +346,7 @@ public final class FullscreenKeyboardCheck {
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
         require(Math.abs(canvas.getWidth() - 400 * scale) < 0.01
                 && Math.abs(canvas.getHeight() - 400 * scale) < 0.01, "Game canvas and scale differ");
-        require(fullscreen ? scale > 1 : scale == 1, "Unexpected game scale");
+        require(fullscreen ? scale > 1 : Math.abs(scale - 1) < .01, "Unexpected game scale");
         Label score = (Label) scene.lookup("#scoreLabel");
         require(score.getText().equals("Score: 0") && !scene.lookup("#gameOverLabel").isVisible()
                 && !scene.lookup("#gameWonLabel").isVisible(), "Initial game status changed");

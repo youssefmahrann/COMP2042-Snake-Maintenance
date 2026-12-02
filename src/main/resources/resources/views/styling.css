@@ -1,91 +1,138 @@
-@font-face {
-    src: url("res/SFPixelateShaded-Bold.ttf");
-}
-@font-face {
-    src: url("res/SFPixelate.ttf");
-}
-
-.root {
-    -fx-background-color: White;
+.arcade {
+    -fx-background-color: #1b1836;
+    -fx-font-family: "Monospaced";
+    -fx-font-size: 14px;
+    -fx-accent: #ffad35;
+    -fx-focus-color: #ffb544;
+    -fx-faint-focus-color: transparent;
 }
 
-.button {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
-    -fx-text-fill: #ffffff;
-    -fx-background-image: url("res/btn.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+.arcade .label, .arcade-menu .label { -fx-text-fill: #ffdfa8; }
+
+.arcade-menu .menu-counter, .arcade-menu .menu-high-score {
+    -fx-font-family: "Monospaced";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-effect: dropshadow(one-pass-box, #15112e, 0, 0, 2, 2);
+}
+.arcade-menu .menu-high-score {
+    -fx-text-fill: #ffbc51;
+    -fx-font-size: 19px;
 }
 
-.button:pressed {
-    -fx-background-image: url("res/btn_pressed.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 115 40;
+.arcade-menu .menu-choice {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 4px 8px;
+    -fx-graphic-text-gap: 10px;
+    -fx-font-family: "Monospaced";
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffad35;
+    -fx-effect: dropshadow(one-pass-box, #17122f, 0, 0, 2, 2);
+    -fx-cursor: hand;
+}
+.arcade-menu .menu-choice:focused, .arcade-menu .menu-choice:hover { -fx-text-fill: #ffe4a7; }
+.arcade-menu .menu-choice:pressed { -fx-text-fill: #fff2ca; }
+
+.crt-game {
+    -fx-background-color: #1b1836, #15122e, linear-gradient(to bottom, #312780, #211c58);
+    -fx-background-insets: 0, 5, 9;
+    -fx-background-radius: 0, 20, 16;
 }
 
-.startAndQuitBtn {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
-    -fx-text-fill: #ffffff;
-    -fx-background-image: url("res/btn.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 160 40;
+.game-hud, .score-prompt {
+    -fx-background-color: #211950;
+    -fx-background-radius: 8;
+    -fx-border-color: #57509b;
+    -fx-border-radius: 8;
+    -fx-padding: 9px 14px;
 }
 
-.startAndQuitBtn:pressed {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 18;
-    -fx-text-fill: #000000;
-    -fx-background-image: url("res/btn_StartAndQuit_pressed.png");
-    -fx-background-repeat: no-repeat;
-    -fx-background-size: 160 40;
+.game-hud #scoreLabel, .game-hud #challengeObjective {
+    -fx-text-fill: #ffe0a3;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
 }
 
-.label {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 35;
+.arcade .outcome {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffcb71;
+    -fx-effect: dropshadow(one-pass-box, #15112e, 0, 0, 1, 2);
+}
+.arcade .arcade-muted { -fx-text-fill: #d7ceff; -fx-font-size: 13px; }
+.arcade .outcome-loss { -fx-text-fill: #ffae89; }
+.arcade .outcome-win { -fx-text-fill: #ffc05a; }
+
+.game-hud .progress-bar > .track { -fx-background-color: #4a4389; -fx-background-radius: 2; }
+.game-hud .progress-bar > .bar { -fx-background-color: #ffad35; -fx-background-radius: 2; -fx-padding: 3px; }
+
+.score-prompt .leaderboard-title {
+    -fx-text-fill: #ffb43f;
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(one-pass-box, #15112e, 0, 0, 2, 3);
 }
 
-#title {
-    -fx-font-family: "SF Pixelate Shaded", bold;
-    -fx-font-size: 40;
+.leaderboard {
+    -fx-background-color: black;
+    -fx-accent: #ffff00;
+    -fx-focus-color: #ffff00;
+    -fx-control-inner-background: black;
 }
-
-#gameOverLabel {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 30;
+.leaderboard .label, .leaderboard .arcade-muted { -fx-text-fill: white; }
+.leaderboard .score-date { -fx-text-fill: #c8c8c8; -fx-font-size: 12px; }
+.leaderboard .tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: black; }
+.leaderboard .tab { -fx-background-color: black; -fx-background-radius: 0; }
+.leaderboard .tab .tab-label { -fx-text-fill: white; -fx-padding: 1px 10px; }
+.leaderboard .tab:selected .tab-label { -fx-text-fill: yellow; -fx-font-weight: bold; }
+.leaderboard .tab-pane:focused > .tab-header-area .tab:selected .focus-indicator { -fx-border-color: #bbbb00; }
+.leaderboard .table-view, .leaderboard .table-view .virtual-flow,
+.leaderboard .table-view .column-header-background,
+.leaderboard .table-view .column-header, .leaderboard .table-view .filler {
+    -fx-background-color: black;
+    -fx-border-color: transparent;
 }
-#gameWonLabel {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 30;
+.leaderboard .bitmap-column > .label { -fx-content-display: graphic-only; }
+.leaderboard .bitmap-score > .label { -fx-alignment: center-right; -fx-padding: 0 5px 0 0; }
+.leaderboard .table-row-cell, .leaderboard .table-row-cell:odd, .leaderboard .table-row-cell:selected {
+    -fx-background-color: black;
+    -fx-border-color: transparent;
 }
-#scoreLabel {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 20;
-}
-
-.leaderboard .label, .score-prompt .label {
-    -fx-font-family: "Arial";
-    -fx-font-size: 14;
-}
-
-.leaderboard .leaderboard-title, .score-prompt .leaderboard-title {
-    -fx-font-family: "SF Pixelate";
-    -fx-font-size: 26;
-    -fx-text-fill: #25351d;
-}
-
-.leaderboard .button, .score-prompt .button {
-    -fx-background-image: none;
-    -fx-background-color: #355729;
-    -fx-font-size: 15;
+.leaderboard .table-cell { -fx-text-fill: white; -fx-border-color: transparent; }
+.leaderboard .table-row-cell:selected .table-cell { -fx-text-fill: yellow; }
+.leaderboard .scroll-bar, .leaderboard .scroll-bar .track { -fx-background-color: black; }
+.leaderboard .scroll-bar .thumb { -fx-background-color: #555555; -fx-background-radius: 0; }
+.leaderboard .button, .leaderboard .button:hover, .leaderboard .button:focused {
+    -fx-background-color: black;
     -fx-text-fill: white;
+    -fx-border-color: transparent;
+    -fx-padding: 3px 10px;
 }
+.leaderboard .button:hover, .leaderboard .button:focused { -fx-text-fill: yellow; }
 
-.score-prompt {
-    -fx-padding: 18;
-    -fx-background-color: #feffe4;
-    -fx-border-color: #355729;
-    -fx-border-width: 2;
+.score-prompt .button {
+    -fx-background-color: #3a306f;
+    -fx-background-radius: 3;
+    -fx-border-radius: 3;
+    -fx-border-color: #8273b6;
+    -fx-text-fill: #ffdfa8;
+    -fx-font-weight: bold;
+    -fx-padding: 6px 14px;
+    -fx-cursor: hand;
 }
+.score-prompt .button:hover { -fx-background-color: #504383; }
+.score-prompt .button:focused { -fx-border-color: #fff0bd; }
+.score-prompt .arcade-primary { -fx-background-color: #ffad35; -fx-text-fill: #21142d; }
+.score-prompt .arcade-primary:hover { -fx-background-color: #ffc663; }
+.score-prompt { -fx-padding: 18px; -fx-border-color: #ffad35; }
+.score-scrim { -fx-background-color: rgba(13, 8, 31, 0.72); }
+.score-prompt .text-field {
+    -fx-background-color: #171335;
+    -fx-text-fill: #fff0d2;
+    -fx-prompt-text-fill: #c4b7e7;
+    -fx-border-color: #8273b6;
+    -fx-border-radius: 4;
+}
+.score-prompt .text-field:focused { -fx-border-color: #ffad35; }

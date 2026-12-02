@@ -28,11 +28,9 @@ class GameViewTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"REGULAR, redcoin.png", "GOLD, goldcoin.png", "RAINBOW, rainbowcoin.png",
-            "BLUE, bluecoin.png", "SILVER, silvercoin.png"})
-    void mapsCoinTypesToPackagedSprites(CoinType type, String asset) {
-        assertEquals(asset, GameView.coinSpriteName(type));
-        assertNotNull(GameView.class.getResource("/resources/views/res/" + asset));
+    @CsvSource({"REGULAR, DOT", "GOLD, STAR", "RAINBOW, BOLT", "BLUE, WAVES", "SILVER, DIAMOND"})
+    void mapsCoinTypesToDistinctMarks(CoinType type, ArcadeSprites.CoinMark mark) {
+        assertEquals(mark, ArcadeSprites.mark(type));
     }
 
     @ParameterizedTest
@@ -61,10 +59,7 @@ class GameViewTest {
     }
 
     @Test
-    void packsTheSnakeSpritesStylesheetAndMenu() {
-        for (String asset : new String[]{"snakehead.png", "snakebody.png", "snaketail.png", "snaketurnleft.png"}) {
-            assertNotNull(GameView.class.getResource("/resources/views/res/" + asset));
-        }
+    void packagesTheStylesheetAndMenu() {
         assertNotNull(GameView.class.getResource("/resources/views/styling.css"));
         assertNotNull(MainMenuController.class.getResource("/resources/views/MainMenu.fxml"));
     }

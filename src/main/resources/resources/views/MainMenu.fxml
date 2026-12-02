@@ -1,18 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.net.URL?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="backgroundPane" maxHeight="400.0" maxWidth="550.0" minHeight="400.0" minWidth="550.0" prefHeight="400.0" prefWidth="550.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.comp2042.MainMenuController">
-    <stylesheets>
-        <URL value="@styling.css" />
-    </stylesheets>
+<AnchorPane id="backgroundPane" styleClass="arcade-menu" minWidth="550" minHeight="400"
+            prefWidth="550" prefHeight="400" maxWidth="550" maxHeight="400"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.comp2042.MainMenuController">
     <children>
-        <Label id="title" alignment="CENTER" contentDisplay="CENTER" layoutY="110.0" prefHeight="35.0" prefWidth="550.0" text="Snake Game" textAlignment="CENTER" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
-        <Button fx:id="btn_start" layoutY="180.0" minHeight="40.0" minWidth="160.0" mnemonicParsing="false" onAction="#handleStart" prefHeight="40.0" prefWidth="160.0" styleClass="startAndQuitBtn" text="Start Classic" textFill="WHITE" AnchorPane.leftAnchor="195.0" />
-        <Button fx:id="btn_challenge" layoutY="235.0" minHeight="40.0" minWidth="160.0" mnemonicParsing="false" onAction="#handleChallenge" prefHeight="40.0" prefWidth="160.0" styleClass="startAndQuitBtn" text="Challenge" textFill="WHITE" AnchorPane.leftAnchor="195.0" />
-        <Button fx:id="btn_high_scores" layoutY="290.0" minHeight="40.0" minWidth="160.0" mnemonicParsing="false" onAction="#handleHighScores" prefHeight="40.0" prefWidth="160.0" styleClass="startAndQuitBtn" text="High Scores" textFill="WHITE" AnchorPane.leftAnchor="195.0" />
+        <Canvas id="crtMenuScreen" width="550" height="400" mouseTransparent="true" />
+        <Label layoutX="99" layoutY="56" styleClass="menu-counter" text="SCORE" />
+        <Label layoutX="99" layoutY="76" styleClass="menu-counter" text="0000000" />
+        <VBox alignment="CENTER" layoutY="70" spacing="1"
+              AnchorPane.leftAnchor="160" AnchorPane.rightAnchor="160">
+            <Label styleClass="menu-high-score" text="HI-SCORE" />
+            <Label id="menuHighScore" styleClass="menu-high-score" text="0000000" />
+        </VBox>
+        <Canvas id="title" width="330" height="51" layoutX="110" layoutY="155"
+                accessibleText="START GAME" mouseTransparent="true" />
+        <VBox alignment="CENTER" layoutY="220" spacing="1"
+              AnchorPane.leftAnchor="110" AnchorPane.rightAnchor="110">
+            <VBox alignment="CENTER" spacing="0">
+                <Button fx:id="btn_start" styleClass="menu-choice" alignment="CENTER_LEFT" minWidth="216"
+                        mnemonicParsing="false" onAction="#handleStart" text="START CLASSIC" />
+                <Button fx:id="btn_challenge" styleClass="menu-choice" alignment="CENTER_LEFT" minWidth="216"
+                        mnemonicParsing="false" onAction="#handleChallenge" text="CHALLENGE MODE" />
+                <Button fx:id="btn_high_scores" styleClass="menu-choice" alignment="CENTER_LEFT" minWidth="216"
+                        mnemonicParsing="false" onAction="#handleHighScores" text="HIGH SCORES" />
+            </VBox>
+        </VBox>
+        <Label layoutX="329" layoutY="329" styleClass="menu-counter" text="F  FULLSCREEN" />
     </children>
 </AnchorPane>

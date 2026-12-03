@@ -1,6 +1,5 @@
 package com.comp2042;
 
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
@@ -27,9 +26,10 @@ import java.util.function.Consumer;
 /** Owns the JavaFX board, sprites, and status display. */
 public class GameView {
     private static final String STYLESHEET = "/resources/views/styling.css";
-    private static final double PADDING = 20;
-    private static final double CHALLENGE_HUD_HEIGHT = 130;
-    private static final double CLASSIC_HUD_HEIGHT = 96;
+    static final double GLASS_FRACTION = .74;
+    private static final double HUD_GAP = 10;
+    private static final double CHALLENGE_HUD_HEIGHT = 148;
+    private static final double CLASSIC_HUD_HEIGHT = 104;
 
     private Canvas gridCanvas;
     private GraphicsContext gc;
@@ -101,27 +101,32 @@ public class GameView {
             hud.getChildren().addAll(scoreLabel, gameOverLabel, gameWonLabel);
             updateStatus(0, false, false);
         }
-        VBox viewport = new VBox(10, gridCanvas, hud);
+        Canvas bezel = new Canvas();
+        bezel.setId("gameBezel");
+        bezel.setManaged(false);
+        bezel.setMouseTransparent(true);
+        bezel.setViewOrder(1);
+        VBox viewport = new VBox(HUD_GAP, gridCanvas, hud, bezel);
         viewport.setAlignment(Pos.CENTER);
-        viewport.setPadding(new Insets(PADDING));
         viewport.getStyleClass().addAll("arcade", "crt-game");
         viewport.setFocusTraversable(true);
-        Scene scene = new Scene(viewport, Math.max(350, boardWidth + 2 * PADDING),
-                boardHeight + 2 * PADDING + hudHeight + 10);
+        Scene scene = new Scene(viewport, Math.max(350, Math.ceil(boardWidth / GLASS_FRACTION)),
+                Math.ceil((boardHeight + hudHeight + HUD_GAP) / GLASS_FRACTION));
         scene.getStylesheets().add(GameView.class.getResource(STYLESHEET).toExternalForm());
         Runnable resize = () -> {
-            resizeBoard(scene, hudHeight);
+            resizeBoard(scene, hudHeight, hud, bezel);
             renderBoard();
         };
         stage.fullScreenProperty().addListener((property, before, after) -> resize.run());
         scene.widthProperty().addListener((property, before, after) -> resize.run());
         scene.heightProperty().addListener((property, before, after) -> resize.run());
         FullscreenKeys.install(stage, scene);
+        resize.run();
         viewport.requestFocus();
         return scene;
     }
 
-    private void resizeBoard(Scene scene, double hudHeight) {
+    private void resizeBoard(Scene scene, double hudHeight, VBox hud, Canvas bezel) {
         double width = scene.getWidth();
         double height = scene.getHeight();
         if (stage.isFullScreen()) {
@@ -132,8 +137,15 @@ public class GameView {
             width = bounds.getWidth();
             height = bounds.getHeight();
         }
-        double scale = fitScale(boardWidth, boardHeight, Math.max(1, width - 2 * PADDING),
-                Math.max(1, height - 2 * PADDING - hudHeight - 10));
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        bezel.setWidth(width);
+        bezel.setHeight(height);
+        ArcadeSprites.gameScreen(bezel.getGraphicsContext2D(), width, height);
+        hud.setMaxWidth(Math.min(540, width * GLASS_FRACTION));
+        double scale = fitScale(boardWidth, boardHeight, width * GLASS_FRACTION,
+                Math.max(1, height * GLASS_FRACTION - hudHeight - HUD_GAP));
         if (!stage.isFullScreen()) {
             scale = Math.min(1, scale);
         }

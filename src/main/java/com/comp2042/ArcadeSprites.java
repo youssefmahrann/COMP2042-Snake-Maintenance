@@ -10,7 +10,7 @@ import java.awt.Point;
 
 /** Draws original arcade artwork in logical board cells on the JavaFX thread. */
 final class ArcadeSprites {
-    private static final Color FLOOR = Color.web("#2a257d");
+    private static final Color FLOOR = Color.web("#231b67");
     private static final Color GRID = Color.web("#413996");
     private static final Color WALL = Color.web("#7373c8");
     private static final Color WALL_EDGE = Color.web("#b5aaf5");
@@ -69,6 +69,14 @@ final class ArcadeSprites {
         gc.setStroke(INK);
         gc.setLineWidth(3);
         gc.stroke();
+    }
+
+    /** Draws the same bezel behind gameplay at the size of its viewport. */
+    static void gameScreen(GraphicsContext gc, double width, double height) {
+        gc.save();
+        gc.scale(width / CRT_WIDTH, height / CRT_HEIGHT);
+        menuScreen(gc);
+        gc.restore();
     }
 
     private static void traceGlass(GraphicsContext gc) {

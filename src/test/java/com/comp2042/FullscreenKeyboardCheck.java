@@ -197,6 +197,7 @@ public final class FullscreenKeyboardCheck {
         Label feedback = (Label) scene.lookup("#challengeOutcome");
         Label score = (Label) scene.lookup("#scoreLabel");
         Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().getFirst();
+        checkBezel(scene, canvas);
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
         require(fullscreen ? scale > 1 : Math.abs(scale - 1) < .01, "Unexpected Challenge canvas scale");
         require(objective.getText().contains(level) && objective.getText().contains(progress)
@@ -274,6 +275,7 @@ public final class FullscreenKeyboardCheck {
     private void checkCompactChallenge() {
         Scene scene = views.getGameStage().getScene();
         Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().getFirst();
+        checkBezel(scene, canvas);
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
         require(scale > 0 && scale < 1, "Compact board did not scale down");
         for (var node : new javafx.scene.Node[]{canvas, scene.lookup("#challengeObjective"),
@@ -343,6 +345,7 @@ public final class FullscreenKeyboardCheck {
         require(stage.isShowing() && stage.isFullScreen() == fullscreen, "Unexpected game stage state");
         Scene scene = stage.getScene();
         Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().get(0);
+        checkBezel(scene, canvas);
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
         require(Math.abs(canvas.getWidth() - 400 * scale) < 0.01
                 && Math.abs(canvas.getHeight() - 400 * scale) < 0.01, "Game canvas and scale differ");
@@ -352,6 +355,18 @@ public final class FullscreenKeyboardCheck {
                 && !scene.lookup("#gameWonLabel").isVisible(), "Initial game status changed");
         System.out.printf("Game: fullscreen=%s canvas=%.1fx%.1f scale=%.4f score=%s%n",
                 fullscreen, canvas.getWidth(), canvas.getHeight(), scale, score.getText());
+    }
+
+    private static void checkBezel(Scene scene, Canvas board) {
+        Canvas bezel = (Canvas) scene.lookup("#gameBezel");
+        require(bezel != null && bezel.isMouseTransparent() && bezel.getViewOrder() > board.getViewOrder(),
+                "The CRT bezel must remain behind the board and outside hit testing");
+        Bounds cells = board.localToScene(board.getBoundsInLocal());
+        double marginX = bezel.getWidth() * (1 - GameView.GLASS_FRACTION) / 2;
+        double marginY = bezel.getHeight() * (1 - GameView.GLASS_FRACTION) / 2;
+        require(cells.getMinX() >= marginX - 1 && cells.getMaxX() <= bezel.getWidth() - marginX + 1
+                        && cells.getMinY() >= marginY - 1 && cells.getMaxY() <= bezel.getHeight() - marginY + 1,
+                "A playable cell extends into the curved bezel");
     }
 
     private static void require(boolean condition, String message) {

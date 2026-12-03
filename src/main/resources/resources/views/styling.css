@@ -36,12 +36,10 @@
 .arcade-menu .menu-choice:pressed { -fx-text-fill: #fff2ca; }
 
 .crt-game {
-    -fx-background-color: #1b1836, #15122e, linear-gradient(to bottom, #312780, #211c58);
-    -fx-background-insets: 0, 5, 9;
-    -fx-background-radius: 0, 20, 16;
+    -fx-background-color: #18162e;
 }
 
-.game-hud, .score-prompt {
+.score-prompt {
     -fx-background-color: #211950;
     -fx-background-radius: 8;
     -fx-border-color: #57509b;
@@ -49,10 +47,17 @@
     -fx-padding: 9px 14px;
 }
 
+.game-hud {
+    -fx-background-color: rgba(26, 20, 77, 0.82);
+    -fx-border-color: #5a51b2;
+    -fx-padding: 9px 12px;
+}
+
 .game-hud #scoreLabel, .game-hud #challengeObjective {
     -fx-text-fill: #ffe0a3;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
+    -fx-effect: dropshadow(one-pass-box, #15112e, 0, 0, 2, 2);
 }
 
 .arcade .outcome {
@@ -64,6 +69,12 @@
 .arcade .arcade-muted { -fx-text-fill: #d7ceff; -fx-font-size: 13px; }
 .arcade .outcome-loss { -fx-text-fill: #ffae89; }
 .arcade .outcome-win { -fx-text-fill: #ffc05a; }
+
+.game-hud .outcome-loss, .game-hud .outcome-win {
+    -fx-background-color: #171331;
+    -fx-border-color: #8c57a6;
+    -fx-padding: 4px 8px;
+}
 
 .game-hud .progress-bar > .track { -fx-background-color: #4a4389; -fx-background-radius: 2; }
 .game-hud .progress-bar > .bar { -fx-background-color: #ffad35; -fx-background-radius: 2; -fx-padding: 3px; }

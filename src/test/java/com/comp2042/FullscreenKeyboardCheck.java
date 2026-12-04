@@ -53,6 +53,17 @@ public final class FullscreenKeyboardCheck {
             () -> checkMenu(false),
             () -> press(KeyCode.TAB),
             this::checkMenuSelection,
+            () -> ((Button) menu().getScene().lookup("#btn_how_to_play")).fire(),
+            () -> checkHelp(false),
+            () -> press(KeyCode.F),
+            () -> checkHelp(true),
+            () -> press(KeyCode.ESCAPE),
+            () -> checkHelp(false),
+            () -> press(KeyCode.ESCAPE),
+            () -> checkMenu(false),
+            () -> ((Button) menu().getScene().lookup("#btn_how_to_play")).fire(),
+            () -> ((Button) menu().getScene().lookup("#howToBack")).fire(),
+            () -> checkMenu(false),
             () -> press(KeyCode.F),
             () -> checkMenu(true),
             () -> press(KeyCode.F),
@@ -167,7 +178,7 @@ public final class FullscreenKeyboardCheck {
 
     /** Uses predictable coins with the same controller and view as the menu launch. */
     private void startScriptedChallenge() {
-        GameSession session = GameSession.challenge(new Random(0) {
+        GameSession session = GameSession.challengeWithFixedLayouts(new Random(0) {
             private int next;
 
             @Override
@@ -203,12 +214,18 @@ public final class FullscreenKeyboardCheck {
         require(objective.getText().contains(level) && objective.getText().contains(progress)
                         && feedback.getText().contains(outcome) && score.getText().contains("Campaign:"),
                 "Unexpected Challenge HUD: " + objective.getText() + " / " + feedback.getText());
-        int wallY = level.equals("Open Grid") ? 5 : 10;
         var pixels = canvas.snapshot(null, null).getPixelReader();
         double cell = GameView.baseCellSize(20) * scale;
-        Color wall = pixels.getColor((int) (4.5 * cell), (int) ((wallY + 0.5) * cell));
-        Color floor = pixels.getColor((int) (2.9 * cell), (int) (2.9 * cell));
-        require(wall.getBrightness() - floor.getBrightness() > .18,
+        int walls = 0;
+        int floors = 0;
+        for (int y = 0; y < 20; y++) {
+            for (int x = 0; x < 20; x++) {
+                Color pixel = pixels.getColor((int) ((x + .5) * cell), (int) ((y + .5) * cell));
+                walls += Color.web("#7373c8").equals(pixel) ? 1 : 0;
+                floors += Color.web("#231b67").equals(pixel) ? 1 : 0;
+            }
+        }
+        require(walls == (level.equals("Open Grid") ? 8 : 56) && floors > 0,
                 "Expected a contrasting obstacle in " + level + " with fullscreen=" + fullscreen);
         String[] count = progress.split("/");
         ProgressBar bar = (ProgressBar) scene.lookup("#challengeProgress");
@@ -338,6 +355,21 @@ public final class FullscreenKeyboardCheck {
         require(challenge.isFocused() && challenge.getGraphic().isVisible()
                         && !classic.getGraphic().isVisible(), "Tab did not move the CRT selection arrow");
         System.out.println("PASS: Tab moves the orange selection arrow");
+    }
+
+    private void checkHelp(boolean fullscreen) {
+        Scene scene = menu().getScene();
+        var panel = scene.lookup("#howToPlay");
+        require(menu().isFullScreen() == fullscreen && panel != null, "Help lost its screen or display mode");
+        Bounds bounds = panel.localToScene(panel.getBoundsInLocal());
+        require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
+                && bounds.getMaxX() <= scene.getWidth() + 1 && bounds.getMaxY() <= scene.getHeight() + 1,
+                "Help extends past its viewport");
+        for (CoinType type : CoinType.values()) {
+            require(scene.lookup("#guide-" + type.name().toLowerCase(java.util.Locale.ROOT)) != null,
+                    "Missing help entry for " + type);
+        }
+        System.out.println("PASS: How to Play and all five coin entries, fullscreen=" + fullscreen);
     }
 
     private void checkGame(boolean fullscreen) {

@@ -27,13 +27,18 @@ public class Coin {
     static Optional<Coin> spawn(CoinType type, Game game, Snake snake, Obstacle obstacle, Random random,
             Predicate<Point> eligible) {
         return selectPosition(game.getWidth(), game.getHeight(), snake.getHead(), snake.getBody(),
-                obstacle.getObstacles(), () -> random, eligible).map(position -> switch (type) {
-                    case GOLD -> new GoldCoin(position);
-                    case RAINBOW -> new RainbowCoin(position);
-                    case BLUE -> new BlueCoin(position);
-                    case SILVER -> new SilverCoin(position);
-                    case REGULAR -> new Coin(position, CoinType.REGULAR);
-                });
+                obstacle.getObstacles(), () -> random, eligible).map(position -> at(type, position));
+    }
+
+    /** Creates the requested coin at an already selected position. */
+    static Coin at(CoinType type, Point position) {
+        return switch (type) {
+            case GOLD -> new GoldCoin(position);
+            case RAINBOW -> new RainbowCoin(position);
+            case BLUE -> new BlueCoin(position);
+            case SILVER -> new SilverCoin(position);
+            case REGULAR -> new Coin(position, CoinType.REGULAR);
+        };
     }
 
     /** Selects one free position uniformly, or returns empty if there is none. */

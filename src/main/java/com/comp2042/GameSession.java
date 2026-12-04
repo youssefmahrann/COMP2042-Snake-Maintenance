@@ -3,9 +3,11 @@ package com.comp2042;
 import java.awt.Point;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BiFunction;
 
 /** Owns a round and applies its rules one move at a time. */
 public final class GameSession {
+    private static final ChallengeLayouts CHALLENGE_LAYOUTS = new ChallengeLayouts(new Random());
     /** Describes what changed during a tick. */
     public enum TickResult { UNCHANGED, BOARD_CHANGED, STATUS_ONLY }
 
@@ -22,6 +24,8 @@ public final class GameSession {
     private final Game game;
     private final Obstacle obstacles;
     private final Random random;
+    private final BiFunction<ChallengeLevel, List<Point>, List<Point>> layoutSource;
+    private List<Point> previousLayout = List.of();
     private Snake snake;
     private Coin coin;
     private double movementRate;
@@ -39,27 +43,33 @@ public final class GameSession {
 
     /** Starts a round with a controllable source of randomness. */
     GameSession(int width, int height, boolean powerUps, char difficulty, Random random) {
-        this(width, height, powerUps, difficulty, random, null);
+        this(width, height, powerUps, difficulty, random, null, null);
     }
 
     private GameSession(int width, int height, boolean powerUps, char difficulty, Random random,
-            ChallengeLevel level) {
+            ChallengeLevel level, BiFunction<ChallengeLevel, List<Point>, List<Point>> layoutSource) {
         game = new Game(width, height, powerUps, difficulty);
         obstacles = new Obstacle(width, height);
         this.random = random;
         this.level = level;
+        this.layoutSource = layoutSource;
         restart();
     }
 
     /** Starts Challenge Mode at Open Grid. */
     public static GameSession challenge() {
-        return challenge(new Random());
+        return challenge(new Random(), CHALLENGE_LAYOUTS::next);
     }
 
-    /** Starts a Challenge campaign with repeatable coin placement. */
-    static GameSession challenge(Random random) {
+    /** Starts Challenge with controllable coin draws and layouts. */
+    static GameSession challenge(Random random, BiFunction<ChallengeLevel, List<Point>, List<Point>> layouts) {
         return new GameSession(ChallengeLevel.SIZE, ChallengeLevel.SIZE, true, 'N', random,
-                ChallengeLevel.OPEN_GRID);
+                ChallengeLevel.OPEN_GRID, layouts);
+    }
+
+    /** Starts a scripted campaign using the level patterns as authored. */
+    static GameSession challengeWithFixedLayouts(Random random) {
+        return challenge(random, (level, previous) -> level.layout());
     }
 
     /** Returns Challenge progress, or null during Classic. */
@@ -126,7 +136,8 @@ public final class GameSession {
         snake = new Snake(game.getWidth(), game.getHeight(), level == null ? game.isNoBorder() : level.wraps, obstacles);
         obstacles.reset();
         if (level != null) {
-            obstacles.installLayout(level.layout(), snake.getHead(), snake.getBody());
+            previousLayout = layoutSource.apply(level, previousLayout);
+            obstacles.installLayout(previousLayout, snake.getHead(), snake.getBody());
             challengeOutcome = ChallengeOutcome.ACTIVE;
         }
         collected = 0;

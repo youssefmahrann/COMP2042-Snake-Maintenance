@@ -30,8 +30,10 @@
                         mnemonicParsing="false" onAction="#handleChallenge" text="CHALLENGE MODE" />
                 <Button fx:id="btn_high_scores" styleClass="menu-choice" alignment="CENTER_LEFT" minWidth="216"
                         mnemonicParsing="false" onAction="#handleHighScores" text="HIGH SCORES" />
+                <Button fx:id="btn_how_to_play" styleClass="menu-choice" alignment="CENTER_LEFT" minWidth="216"
+                        mnemonicParsing="false" onAction="#handleHowToPlay" text="HOW TO PLAY" />
             </VBox>
         </VBox>
-        <Label layoutX="329" layoutY="329" styleClass="menu-counter" text="F  FULLSCREEN" />
+        <Label layoutX="329" layoutY="348" styleClass="menu-counter" text="F  FULLSCREEN" />
     </children>
 </AnchorPane>

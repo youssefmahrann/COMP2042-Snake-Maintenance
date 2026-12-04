@@ -55,4 +55,9 @@ public class MainMenuController {
         viewManager.showHighScores();
     }
 
+    /** Opens the controls and coin guide. */
+    public void handleHowToPlay() {
+        viewManager.showHowToPlay();
+    }
+
 }

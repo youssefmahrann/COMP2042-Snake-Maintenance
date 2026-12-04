@@ -29,7 +29,7 @@ class ChallengeSessionTest {
         random.level(ChallengeLevel.CHICANE, CHICANE_ROUTE, 0);
         random.level(ChallengeLevel.EDGE_RELAY, EDGE_ROUTE, 0);
         random.level(ChallengeLevel.EDGE_RELAY, EDGE_ROUTE, 0);
-        GameSession session = GameSession.challenge(random);
+        GameSession session = GameSession.challengeWithFixedLayouts(random);
         ScoreSubmission submission = new ScoreSubmission(java.time.Clock.fixed(java.time.Instant.EPOCH,
                 java.time.ZoneOffset.UTC), () -> new java.util.UUID(0, 1));
         HighScoreStore store = new HighScoreStore(directory.resolve("scores.json"));
@@ -91,7 +91,7 @@ class ChallengeSessionTest {
         random.values.add(0);
         random.values.add(0);
         random.values.add(0);
-        GameSession session = GameSession.challenge(random);
+        GameSession session = GameSession.challengeWithFixedLayouts(random);
         play(session, OPEN_ROUTE);
         assertTrue(session.advanceLevel());
         play(session, "LL");
@@ -111,7 +111,7 @@ class ChallengeSessionTest {
         random.level(ChallengeLevel.OPEN_GRID, OPEN_ROUTE, 1);
         random.level(ChallengeLevel.CHICANE, CHICANE_ROUTE, 0);
         random.level(ChallengeLevel.EDGE_RELAY, EDGE_ROUTE, 0);
-        GameSession session = GameSession.challenge(random);
+        GameSession session = GameSession.challengeWithFixedLayouts(random);
 
         assertFalse(session.advanceLevel());
         play(session, "LL");
@@ -146,7 +146,7 @@ class ChallengeSessionTest {
         random.level(ChallengeLevel.OPEN_GRID, OPEN_ROUTE, 0);
         random.level(ChallengeLevel.CHICANE, CHICANE_ROUTE, 0);
         random.level(ChallengeLevel.CHICANE, CHICANE_ROUTE, 0);
-        GameSession session = GameSession.challenge(random);
+        GameSession session = GameSession.challengeWithFixedLayouts(random);
         play(session, OPEN_ROUTE);
         assertTrue(session.advanceLevel());
         List<Point> originalWalls = session.board().obstacles();
@@ -169,7 +169,7 @@ class ChallengeSessionTest {
 
     @Test
     void solidBorderCollisionStopsTheAttemptUntilRetry() {
-        GameSession session = GameSession.challenge(new Random() {
+        GameSession session = GameSession.challengeWithFixedLayouts(new Random() {
             @Override
             public int nextInt(int bound) {
                 return 0;
@@ -190,7 +190,7 @@ class ChallengeSessionTest {
         random.level(ChallengeLevel.OPEN_GRID, OPEN_ROUTE, 0);
         random.level(ChallengeLevel.CHICANE, CHICANE_ROUTE, 0);
         random.values.add(0);
-        GameSession session = GameSession.challenge(random);
+        GameSession session = GameSession.challengeWithFixedLayouts(random);
         play(session, OPEN_ROUTE);
         assertTrue(session.advanceLevel());
         play(session, CHICANE_ROUTE);
@@ -213,7 +213,7 @@ class ChallengeSessionTest {
             random.values.add(4); // Once the effect has fired, this roll yields a regular coin.
             random.values.add(0);
         }
-        GameSession session = GameSession.challenge(random);
+        GameSession session = GameSession.challengeWithFixedLayouts(random);
         play(session, OPEN_ROUTE);
         assertTrue(session.advanceLevel());
         List<Point> fixed = session.board().obstacles();
@@ -268,7 +268,7 @@ class ChallengeSessionTest {
             Collections.swap(free, i, swap);
         }
         random.values.add(0); // Replacement type, with no eligible position draw.
-        GameSession session = GameSession.challenge(random);
+        GameSession session = GameSession.challengeWithFixedLayouts(random);
 
         play(session, "LLLLLLLLLUUUUUUUUUUL");
 

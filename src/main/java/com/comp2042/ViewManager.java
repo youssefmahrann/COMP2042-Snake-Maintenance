@@ -30,6 +30,7 @@ public class ViewManager {
     private Stage gameStage;
     private Scene mainScene;
     private Parent menuRoot;
+    private StackPane helpRoot;
     private Button classicMenuChoice;
     private Label menuHighScore;
     private HighScoresView highScoresView;
@@ -68,8 +69,12 @@ public class ViewManager {
         menuRoot = mainScene.getRoot();
         FullscreenKeys.install(primaryStage, mainScene);
         mainScene.setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.ESCAPE && isShowingScores()) {
-                closeHighScores();
+            if (event.getCode() == KeyCode.ESCAPE) {
+                if (isShowingScores()) {
+                    closeHighScores();
+                } else if (mainScene.getRoot() == helpRoot) {
+                    closeHowToPlay();
+                }
             }
         });
 
@@ -81,6 +86,23 @@ public class ViewManager {
         primaryStage.show();
         classicMenuChoice.requestFocus();
         refreshMenuHighScore();
+    }
+
+    /** Keeps help in the menu scene so the fullscreen controls remain available. */
+    void showHowToPlay() {
+        if (helpRoot == null) {
+            StackPane panel = HowToPlayView.create(this::closeHowToPlay);
+            helpRoot = new StackPane(new Group(panel));
+            helpRoot.getStyleClass().add("arcade");
+            fitMenuContent(panel, mainScene, HowToPlayView.WIDTH, HowToPlayView.HEIGHT);
+        }
+        mainScene.setRoot(helpRoot);
+        helpRoot.lookup("#howToScroll").requestFocus();
+    }
+
+    private void closeHowToPlay() {
+        mainScene.setRoot(menuRoot);
+        menuRoot.lookup("#btn_how_to_play").requestFocus();
     }
 
     /** Opens the local scores screen and loads the file without blocking JavaFX. */
@@ -187,7 +209,7 @@ public class ViewManager {
         ArcadeSprites.menuTitle(((Canvas) menu.lookup("#title")).getGraphicsContext2D());
         classicMenuChoice = (Button) menu.lookup("#btn_start");
         menuHighScore = (Label) menu.lookup("#menuHighScore");
-        for (String id : new String[]{"#btn_start", "#btn_challenge", "#btn_high_scores"}) {
+        for (String id : new String[]{"#btn_start", "#btn_challenge", "#btn_high_scores", "#btn_how_to_play"}) {
             Button choice = (Button) menu.lookup(id);
             Polygon arrow = new Polygon(0, 0, 8, 5, 0, 10);
             arrow.setFill(Color.web("#ffad35"));
@@ -199,18 +221,23 @@ public class ViewManager {
         viewport.getStyleClass().add("arcade");
         Scene scene = new Scene(viewport, width, height);
         scene.getStylesheets().add(Main.class.getResource("/resources/views/styling.css").toExternalForm());
+        fitMenuContent(menu, scene, width, height);
+        return scene;
+    }
+
+    private void fitMenuContent(Parent content, Scene scene, double width, double height) {
         Runnable resize = () -> {
             double scale = GameView.fitScale(width, height, scene.getWidth(), scene.getHeight());
             if (!primaryStage.isFullScreen()) {
                 scale = Math.min(1, scale);
             }
-            menu.setScaleX(scale);
-            menu.setScaleY(scale);
+            content.setScaleX(scale);
+            content.setScaleY(scale);
         };
         primaryStage.fullScreenProperty().addListener((property, before, after) -> resize.run());
         scene.widthProperty().addListener((property, before, after) -> resize.run());
         scene.heightProperty().addListener((property, before, after) -> resize.run());
-        return scene;
+        resize.run();
     }
 
     /** Opens the game in the menu's current display mode. */

@@ -1,0 +1,105 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.advancedsnake:snake-javafx >-------------------
+[INFO] Building Advanced Snake (JavaFX) 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ snake-javafx ---
+[INFO] Deleting C:\Users\yosse\Documents\CW2026\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ snake-javafx ---
+[INFO] Copying 21 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ snake-javafx ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 28 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ snake-javafx ---
+[INFO] skip non existing resourceDirectory C:\Users\yosse\Documents\CW2026\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ snake-javafx ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 17 source files with javac [debug release 21] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ snake-javafx ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.comp2042.ChallengeLayoutsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.247 s -- in com.comp2042.ChallengeLayoutsTest
+[INFO] Running com.comp2042.ChallengeSessionTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.355 s -- in com.comp2042.ChallengeSessionTest
+[INFO] Running com.comp2042.CoinPlacementTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.comp2042.CoinPlacementTest
+[INFO] Running com.comp2042.CoinTypeTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.122 s -- in com.comp2042.CoinTypeTest
+[INFO] Running com.comp2042.DirectionValidatorTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.027 s -- in com.comp2042.DirectionValidatorTest
+[INFO] Running com.comp2042.FullBoardTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.comp2042.FullBoardTest
+[INFO] Running com.comp2042.GameSessionTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in com.comp2042.GameSessionTest
+[INFO] Running com.comp2042.GameViewTest
+[INFO] Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s -- in com.comp2042.GameViewTest
+[INFO] Running com.comp2042.HighScoreStoreTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.688 s -- in com.comp2042.HighScoreStoreTest
+[INFO] Running com.comp2042.HowToPlayViewTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.comp2042.HowToPlayViewTest
+[INFO] Running com.comp2042.ObstacleTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.comp2042.ObstacleTest
+[INFO] Running com.comp2042.ScoreSaveShutdownTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.comp2042.ScoreSaveShutdownTest
+[INFO] Running com.comp2042.ScoreSubmissionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.comp2042.ScoreSubmissionTest
+[INFO] Running com.comp2042.SnakeCollisionTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.comp2042.SnakeCollisionTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ snake-javafx ---
+[INFO] Building jar: C:\Users\yosse\Documents\CW2026\target\snake-javafx.jar
+[INFO] 
+[INFO] --- shade:3.6.0:shade (default) @ snake-javafx ---
+[INFO] Including com.google.code.gson:gson:jar:2.15.0 in the shaded jar.
+[INFO] Including com.google.errorprone:error_prone_annotations:jar:2.50.0 in the shaded jar.
+[INFO] Including org.openjfx:javafx-controls:jar:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-controls:jar:win:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-fxml:jar:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-fxml:jar:win:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-graphics:jar:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-graphics:jar:win:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-media:jar:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-media:jar:win:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-base:jar:21.0.13 in the shaded jar.
+[INFO] Including org.openjfx:javafx-base:jar:win:21.0.13 in the shaded jar.
+[INFO] Dependency-reduced POM written at: C:\Users\yosse\Documents\CW2026\dependency-reduced-pom.xml
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] error_prone_annotations-2.50.0.jar, gson-2.15.0.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] error_prone_annotations-2.50.0.jar, gson-2.15.0.jar, javafx-base-21.0.13-win.jar, javafx-base-21.0.13.jar, javafx-controls-21.0.13-win.jar, javafx-controls-21.0.13.jar, javafx-fxml-21.0.13-win.jar, javafx-fxml-21.0.13.jar, javafx-graphics-21.0.13-win.jar, javafx-graphics-21.0.13.jar, javafx-media-21.0.13-win.jar, javafx-media-21.0.13.jar, snake-javafx.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/MANIFEST.MF
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] Replacing C:\Users\yosse\Documents\CW2026\target\snake-javafx.jar with C:\Users\yosse\Documents\CW2026\target\snake-javafx-1.0-SNAPSHOT-shaded.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.441 s
+[INFO] Finished at: 2026-12-03T16:53:00+08:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,3 @@
+Error: Could not find or load main class C:\Users\yosse\AppData\Local\Temp\comp2042-help-scores-8b4e8e8b-a86b-48ad-a05c-e816337ecc9a\scores.json
+Caused by: java.lang.ClassNotFoundException: C:\Users\yosse\AppData\Local\Temp\comp2042-help-scores-8b4e8e8b-a86b-48ad-a05c-e816337ecc9a\scores.json
+HighScoresDesktopCheck exited with code 1

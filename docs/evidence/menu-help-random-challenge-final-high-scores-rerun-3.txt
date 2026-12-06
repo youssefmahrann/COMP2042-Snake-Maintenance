@@ -1,0 +1,8 @@
+Dec 03, 2026 5:25:28 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @174d20a'
+PASS: leaderboard controls fit, fullscreen=true
+PASS: separate Classic and Challenge leaderboards
+PASS: leaderboard controls fit, fullscreen=false
+PASS: fullscreen name focus, validation, Save, Skip, Tab retry, Escape and Back
+PASS: High Scores desktop check
+HighScoresDesktopCheck exited with code 0

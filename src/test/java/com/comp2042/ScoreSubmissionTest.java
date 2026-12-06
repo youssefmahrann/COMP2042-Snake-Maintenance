@@ -67,7 +67,7 @@ class ScoreSubmissionTest {
         assertEquals(235, result.score());
         assertEquals(HighScore.Mode.CHALLENGE, result.mode());
         assertEquals(result.entry("A").id(), result.entry("B").id());
-        submission.restart(GameSession.challenge(new Random(0)));
+        submission.restart(GameSession.challengeWithFixedLayouts(new Random(0)));
         assertNull(submission.offer(complete, true, 5));
         assertNotNull(new ScoreSubmission().offer(complete, true, 5));
     }

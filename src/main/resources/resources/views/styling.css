@@ -35,6 +35,17 @@
 .arcade-menu .menu-choice:focused, .arcade-menu .menu-choice:hover { -fx-text-fill: #ffe4a7; }
 .arcade-menu .menu-choice:pressed { -fx-text-fill: #fff2ca; }
 
+.how-to {
+    -fx-background-color: rgba(26, 20, 77, 0.92);
+    -fx-border-color: #8273b6;
+    -fx-padding: 8px 12px;
+}
+.how-to .label { -fx-font-size: 12px; }
+.how-to .help-heading { -fx-text-fill: #ffbc51; -fx-font-size: 16px; -fx-font-weight: bold; }
+.how-to .scroll-pane, .how-to .scroll-pane > .viewport { -fx-background-color: transparent; }
+.how-to .button { -fx-background-color: #211950; -fx-text-fill: #ffdfa8; }
+.how-to .button:focused, .how-to .button:hover { -fx-text-fill: #ffad35; }
+
 .crt-game {
     -fx-background-color: #18162e;
 }

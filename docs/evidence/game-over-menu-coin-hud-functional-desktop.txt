@@ -1,0 +1,129 @@
+Dec 07, 2026 5:34:38 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @433c675d'
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press TAB
+PASS: Tab moves the orange selection arrow
+PASS: How to Play and all five coin entries, fullscreen=false
+Press F
+PASS: How to Play and all five coin entries, fullscreen=true
+Press ESCAPE
+PASS: How to Play and all five coin entries, fullscreen=false
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press F
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Game: fullscreen=true canvas=554.0x554.0 scale=1.3850 score=Score: 0
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Game: fullscreen=true canvas=554.0x554.0 scale=1.3850 score=Score: 0
+Press F
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press F
+Game: fullscreen=true canvas=554.0x554.0 scale=1.3850 score=Score: 0
+Press ESCAPE
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Windowed game Escape returned to the menu
+Game: fullscreen=false canvas=400.0x400.0 scale=1.0000 score=Score: 0
+Press ESCAPE
+Press F
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Challenge: fullscreen=true Open Grid  |  Collect coins: 0/10 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=true)
+Press ESCAPE
+Challenge: fullscreen=false Open Grid  |  Collect coins: 0/10 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=false)
+Press ESCAPE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press ENTER
+Challenge: fullscreen=false Open Grid  |  Collect coins: 0/10 / Score: 0  |  Campaign: 0 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=false)
+Press LEFT
+Challenge: fullscreen=false Open Grid  |  Collect coins: 10/10 / Score: 50  |  Campaign: 50 / LEVEL CLEAR  |  Enter for next level  |  Tab to retry
+PASS: Open Grid obstacle and floor pixels (fullscreen=false)
+Press ENTER
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+Press LEFT
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / GAME OVER
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+Press ENTER
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+Press LEFT
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / GAME OVER
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+Press TAB
+Challenge: fullscreen=false Chicane  |  Collect coins: 0/15 / Score: 0  |  Campaign: 50 / Arrow keys to move  |  P to pause  |  Tab to retry
+PASS: Chicane obstacle and floor pixels (fullscreen=false)
+PASS: rendered tail matches the interior sprite across all four seams
+PASS: head artwork faces all four directions
+PASS: five distinct coin silhouettes at windowed tile size
+PASS: compact Challenge viewport 354x428 retains the board and HUD
+PASS: side-by-side Game Over actions and five coin entries fit
+Pointing at #gameOverRetry at 696, 454
+Press RIGHT
+Press LEFT
+Press ENTER
+Press RIGHT
+Press LEFT
+Press SPACE
+Press RIGHT
+Press TAB
+Pointing at #gameOverMenu at 840, 454
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press RIGHT
+Press ENTER
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+Press RIGHT
+Press SPACE
+Menu: fullscreen=false viewport=550.4x400.0 scale=1.0000
+PASS: Classic Game Over mouse, Enter, Space and Tab actions
+PASS: side-by-side Game Over actions and five coin entries fit
+Press F
+PASS: side-by-side Game Over actions and five coin entries fit
+Pointing at #gameOverRetry at 696, 486
+Press RIGHT
+Press LEFT
+Press ENTER
+Press RIGHT
+Press LEFT
+Press SPACE
+Press RIGHT
+Press TAB
+Pointing at #gameOverMenu at 840, 487
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press RIGHT
+Press ENTER
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+Press RIGHT
+Press SPACE
+Menu: fullscreen=true viewport=1536.0x960.0 scale=2.4000
+PASS: Challenge Game Over mouse, Enter, Space and Tab actions
+PASS: menu and game fullscreen keyboard and transition checks
+FullscreenKeyboardCheck exited with code 0
+Dec 07, 2026 5:35:38 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @7106e68e'
+First active tick: reverse Right rejected, Up accepted, second Right ignored, head=(3,1)
+Second active tick: reverse Down rejected, Left accepted, head=(2,1)
+PASS: one accepted turn per active tick
+GameControllerInputCheck exited with code 0
+Dec 07, 2026 5:35:40 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @174d20a'
+PASS: leaderboard controls fit, fullscreen=true
+PASS: separate Classic and Challenge leaderboards
+PASS: leaderboard controls fit, fullscreen=false
+PASS: fullscreen name focus, validation, Save, Skip, Tab retry, Escape and Back
+PASS: High Scores desktop check
+HighScoresDesktopCheck exited with code 0

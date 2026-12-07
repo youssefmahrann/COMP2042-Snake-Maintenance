@@ -3,15 +3,21 @@ package com.comp2042;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.geometry.Bounds;
+import javafx.geometry.BoundingBox;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
+import javafx.scene.shape.ClosePath;
+import javafx.scene.shape.CubicCurveTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -25,12 +31,14 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /** Runs the native fullscreen keyboard checks on a desktop with JavaFX Robot. */
 public final class FullscreenKeyboardCheck {
+    private static final int BOARD_CELLS = 20;
     private final CountDownLatch finished = new CountDownLatch(1);
     private final AtomicReference<Throwable> failure = new AtomicReference<>();
     private ViewManager views;
     private Robot robot;
     private GameSession lossSession;
     private GameController lossController;
+    private int menuTabPresses;
 
     public static void main(String[] args) throws InterruptedException {
         FullscreenKeyboardCheck check = new FullscreenKeyboardCheck();
@@ -49,12 +57,20 @@ public final class FullscreenKeyboardCheck {
         new Main().start(new Stage());
         views = Main.getViewManager();
         robot = new Robot();
+        menu().toFront();
         menu().requestFocus();
+        robot.mouseMove(menu().getScene().getRoot().localToScreen(8, 8));
+        menu().getScene().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.TAB) {
+                menuTabPresses++;
+            }
+        });
     }
 
     private Runnable[] steps() {
         List<Runnable> actions = new ArrayList<>(List.of(
             () -> checkMenu(false),
+            this::focusClassicForTab,
             () -> press(KeyCode.TAB),
             this::checkMenuSelection,
             () -> ((Button) menu().getScene().lookup("#btn_how_to_play")).fire(),
@@ -149,6 +165,10 @@ public final class FullscreenKeyboardCheck {
                 stage.setWidth(368);
                 stage.setHeight(465);
             },
+            this::checkCompactChallenge,
+            () -> press(KeyCode.F),
+            () -> checkChallenge(true, "Chicane", "0/15", "Arrow keys"),
+            () -> press(KeyCode.ESCAPE),
             this::checkCompactChallenge,
             () -> views.showMenu()
         ));
@@ -478,17 +498,25 @@ public final class FullscreenKeyboardCheck {
         Stage stage = menu();
         require(stage.isShowing() && stage.isFullScreen() == fullscreen, "Unexpected menu stage state");
         Scene scene = stage.getScene();
+        var viewport = scene.getRoot();
+        viewport.applyCss();
+        viewport.layout();
+        Bounds visible = viewport.localToScene(viewport.getLayoutBounds());
         var pane = scene.lookup("#backgroundPane");
         var title = scene.lookup("#title");
         var start = scene.lookup("#btn_start");
         double scale = pane.getScaleX();
         require(Math.abs(scale - pane.getScaleY()) < 0.001, "Menu scale is uneven");
         require(fullscreen ? scale > 1 : Math.abs(scale - 1) < .01, "Unexpected menu scale");
-        for (var node : new javafx.scene.Node[]{pane, title, start, scene.lookup("#btn_challenge")}) {
+        for (var node : new javafx.scene.Node[]{pane, title, start, scene.lookup("#btn_challenge"),
+                scene.lookup("#btn_high_scores"), scene.lookup("#btn_how_to_play")}) {
             Bounds bounds = node.localToScene(node.getBoundsInLocal());
-            require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
-                    && bounds.getMaxX() <= scene.getWidth() + 1
-                    && bounds.getMaxY() <= scene.getHeight() + 1, "Menu node extends past the viewport: " + node.getId());
+            require(bounds.getMinX() >= visible.getMinX() - 1 && bounds.getMinY() >= visible.getMinY() - 1
+                    && bounds.getMaxX() <= visible.getMaxX() + 1 && bounds.getMaxY() <= visible.getMaxY() + 1,
+                    "Menu node extends past the viewport: " + node.getId() + ", bounds=" + bounds
+                            + ", viewport=" + visible + ", scene=" + scene.getWidth() + "x" + scene.getHeight()
+                            + ", scale=" + scale + ", translation=(" + pane.getTranslateX() + ", "
+                            + pane.getTranslateY() + ")");
         }
         System.out.printf("Menu: fullscreen=%s viewport=%.1fx%.1f scale=%.4f%n",
                 fullscreen, scene.getWidth(), scene.getHeight(), scale);
@@ -498,9 +526,17 @@ public final class FullscreenKeyboardCheck {
         Scene scene = menu().getScene();
         Button classic = (Button) scene.lookup("#btn_start");
         Button challenge = (Button) scene.lookup("#btn_challenge");
+        require(menuTabPresses > 0, "Robot Tab did not reach the menu scene; stage focused=" + menu().isFocused());
         require(challenge.isFocused() && challenge.getGraphic().isVisible()
-                        && !classic.getGraphic().isVisible(), "Tab did not move the CRT selection arrow");
+                        && !classic.getGraphic().isVisible(),
+                "Delivered Tab did not move the CRT selection arrow; focus=" + scene.getFocusOwner());
         System.out.println("PASS: Tab moves the orange selection arrow");
+    }
+
+    private void focusClassicForTab() {
+        ((Button) menu().getScene().lookup("#btn_start")).requestFocus();
+        System.out.println("Before Robot Tab: stage focused=" + menu().isFocused()
+                + ", focus=" + menu().getScene().getFocusOwner());
     }
 
     private void checkHelp(boolean fullscreen) {
@@ -540,12 +576,36 @@ public final class FullscreenKeyboardCheck {
         Canvas bezel = (Canvas) scene.lookup("#gameBezel");
         require(bezel != null && bezel.isMouseTransparent() && bezel.getViewOrder() > board.getViewOrder(),
                 "The CRT bezel must remain behind the board and outside hit testing");
-        Bounds cells = board.localToScene(board.getBoundsInLocal());
-        double marginX = bezel.getWidth() * (1 - GameView.GLASS_FRACTION) / 2;
-        double marginY = bezel.getHeight() * (1 - GameView.GLASS_FRACTION) / 2;
-        require(cells.getMinX() >= marginX - 1 && cells.getMaxX() <= bezel.getWidth() - marginX + 1
-                        && cells.getMinY() >= marginY - 1 && cells.getMaxY() <= bezel.getHeight() - marginY + 1,
-                "A playable cell extends into the curved bezel");
+        double logicalSize = BOARD_CELLS * GameView.baseCellSize(BOARD_CELLS);
+        var transform = board.getGraphicsContext2D().getTransform();
+        Bounds cells = board.localToScene(new BoundingBox(transform.getTx(), transform.getTy(),
+                logicalSize * transform.getMxx(), logicalSize * transform.getMyy()));
+        Bounds frame = bezel.localToScene(bezel.getLayoutBounds());
+        double marginX = frame.getWidth() * (1 - GameView.GLASS_FRACTION) / 2;
+        double marginY = frame.getHeight() * (1 - GameView.GLASS_FRACTION) / 2;
+        double left = frame.getMinX() + marginX;
+        double right = frame.getMaxX() - marginX;
+        double top = frame.getMinY() + marginY;
+        double bottom = frame.getMaxY() - marginY;
+        require(cells.getMinX() >= left - .05 && cells.getMaxX() <= right + .05
+                        && cells.getMinY() >= top - .05 && cells.getMaxY() <= bottom + .05,
+                "Playable grid " + cells + " extends outside bezel safe area "
+                        + left + "," + top + " to " + right + "," + bottom);
+        // Match the original 550 × 400 glass path drawn by ArcadeSprites.
+        Path glass = new Path(new MoveTo(65, 48),
+                new CubicCurveTo(118, 19, 430, 17, 485, 48),
+                new CubicCurveTo(505, 70, 508, 329, 486, 351),
+                new CubicCurveTo(452, 385, 102, 385, 66, 351),
+                new CubicCurveTo(44, 329, 44, 76, 65, 48), new ClosePath());
+        glass.setFill(Color.WHITE);
+        glass.setStroke(null);
+        for (double x : new double[]{cells.getMinX(), cells.getMaxX()}) {
+            for (double y : new double[]{cells.getMinY(), cells.getMaxY()}) {
+                require(glass.contains((x - frame.getMinX()) * 550 / frame.getWidth(),
+                                (y - frame.getMinY()) * 400 / frame.getHeight()),
+                        "A playable grid corner extends outside the drawn CRT glass: (" + x + ", " + y + ")");
+            }
+        }
     }
 
     private static void require(boolean condition, String message) {

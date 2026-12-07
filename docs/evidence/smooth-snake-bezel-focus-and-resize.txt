@@ -1,0 +1,23 @@
+Dec 07, 2026 11:23:38 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @5c2375a9'
+entry pulse 1 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 2 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 3 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 4 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 5 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 6 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 7 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 8 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+fullscreen settled fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+PASS: settled playable grid inside bezel, fullscreen=true
+Before Robot Escape: stageFocused=true, fullscreen=true
+after Robot Escape fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+Native Escape result: exited=false, stageFocused=true, sceneEscapePresses=0
+PASS: settled playable grid inside bezel, fullscreen=true
+Setting fullscreen false explicitly to verify the restored geometry
+Fullscreen changed: true -> false
+windowed after programmatic exit fullscreen=false scene=541.00x792.00 board=[84.96,102.96..456.04,474.04] safe=[70.33,102.96..470.67,689.04] hud=[484.04..689.04]
+PASS: settled playable grid inside bezel, fullscreen=false
+compact window fullscreen=false scene=352.00x426.00 board=[135.38,55.38..216.62,136.62] safe=[45.76,55.38..306.24,370.62] hud=[146.62..370.62]
+PASS: settled playable grid inside bezel, fullscreen=false
+Smooth desktop check exited with code 0

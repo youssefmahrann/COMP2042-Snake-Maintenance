@@ -1,0 +1,16 @@
+Dec 07, 2026 10:33:53 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @38604b81'
+PASS: first committed Classic grid tick reached (9,10), scored 5 and grew to 2 body cells
+PASS: later Classic fractional frame from (6,10) to (5,10), progress 0.244
+Captured docs\evidence\smooth-snake-verified-classic-paused-midstep.png (541x752)
+PASS: Classic pause/resume retained phase 0.244
+Captured docs\evidence\smooth-snake-verified-classic-wrap-midstep.png (541x752)
+PASS: Classic wrap animates from x=0 to x=19 at phase 0.152
+Captured docs\evidence\smooth-snake-verified-challenge-wrap-midstep.png (541x792)
+PASS: Edge Relay wrap animates from x=0 to x=19 at phase 0.732
+Captured docs\evidence\smooth-snake-verified-challenge-midstep.png (541x792)
+PASS: Challenge displayed an intermediate leftward frame at phase 0.280
+PASS: Challenge resumed from its saved fraction before Game Over
+Captured docs\evidence\smooth-snake-verified-challenge-game-over.png (541x792)
+PASS: Challenge collision stopped the animation and Tab restored a stationary starting board
+Smooth desktop check exited with code 0

@@ -1,0 +1,13 @@
+C:\Users\yosse\AppData\Local\Temp\daf8e887-0520-4157-a6f4-76f7eca2eae2\SmoothDesktop.java:58: error: cannot find symbol
+            Method coinAt = Coin.class.getDeclaredMethod("at", CoinType.class, Point.class);
+                                                               ^
+  symbol:   class CoinType
+  location: class SmoothDesktop
+C:\Users\yosse\AppData\Local\Temp\daf8e887-0520-4157-a6f4-76f7eca2eae2\SmoothDesktop.java:60: error: cannot find symbol
+            field(GameSession.class, "coin").set(session, coinAt.invoke(null, CoinType.REGULAR, new Point(9, 10)));
+                                                                              ^
+  symbol:   variable CoinType
+  location: class SmoothDesktop
+2 errors
+error: compilation failed
+Smooth desktop check exited with code 1

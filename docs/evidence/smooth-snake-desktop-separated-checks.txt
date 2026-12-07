@@ -1,0 +1,22 @@
+Dec 07, 2026 10:02:49 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4dd6fd0a'
+PASS: first committed Classic grid tick reached (9,10), scored 5 and grew to 2 body cells
+PASS: later Classic fractional frame from (6,10) to (5,10), progress 0.161
+java.lang.AssertionError: Paused animation or grid advanced
+	at SmoothDesktop.require(SmoothDesktop.java:189)
+	at SmoothDesktop.step(SmoothDesktop.java:113)
+	at SmoothDesktop$1.handle(SmoothDesktop.java:44)
+	at javafx.animation.AnimationTimer$AnimationTimerReceiver.lambda$handle$0(AnimationTimer.java:58)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at javafx.animation.AnimationTimer$AnimationTimerReceiver.handle(AnimationTimer.java:57)
+	at com.sun.scenario.animation.AbstractPrimaryTimer.timePulseImpl(AbstractPrimaryTimer.java:356)
+	at com.sun.scenario.animation.AbstractPrimaryTimer$MainLoop.run(AbstractPrimaryTimer.java:266)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:598)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:582)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulseFromQueue(QuantumToolkit.java:575)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.lambda$runToolkit$11(QuantumToolkit.java:352)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:190)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Smooth desktop check exited with code 1

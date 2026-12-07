@@ -1,0 +1,64 @@
+Dec 07, 2026 11:10:59 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @31cefde0'
+Menu: fullscreen=false viewport=550.0x400.0 scale=1.0000
+Press TAB
+Exception in thread "main" java.lang.AssertionError: Fullscreen keyboard check failed
+	at com.comp2042.FullscreenKeyboardCheck.main(FullscreenKeyboardCheck.java:43)
+Caused by: java.lang.AssertionError: Tab did not move the CRT selection arrow
+	at com.comp2042.FullscreenKeyboardCheck.require(FullscreenKeyboardCheck.java:563)
+	at com.comp2042.FullscreenKeyboardCheck.checkMenuSelection(FullscreenKeyboardCheck.java:505)
+	at com.comp2042.FullscreenKeyboardCheck.step(FullscreenKeyboardCheck.java:297)
+	at com.comp2042.FullscreenKeyboardCheck.lambda$115(FullscreenKeyboardCheck.java:305)
+	at javafx.animation.Animation.runHandler(Animation.java:1102)
+	at javafx.animation.Animation.finished(Animation.java:1096)
+	at javafx.animation.AnimationAccessorImpl.finished(AnimationAccessorImpl.java:49)
+	at com.sun.scenario.animation.shared.SingleLoopClipEnvelope.timePulse(SingleLoopClipEnvelope.java:107)
+	at javafx.animation.Animation.doTimePulse(Animation.java:1189)
+	at javafx.animation.Animation$1.lambda$timePulse$0(Animation.java:207)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at javafx.animation.Animation$1.timePulse(Animation.java:206)
+	at com.sun.scenario.animation.AbstractPrimaryTimer.timePulseImpl(AbstractPrimaryTimer.java:343)
+	at com.sun.scenario.animation.AbstractPrimaryTimer$MainLoop.run(AbstractPrimaryTimer.java:266)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:598)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:582)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulseFromQueue(QuantumToolkit.java:575)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.lambda$runToolkit$11(QuantumToolkit.java:352)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:190)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+FullscreenKeyboardCheck exit code: 1
+Dec 07, 2026 11:11:05 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4d405ef7'
+First active tick: reverse Right rejected, Up accepted, second Right ignored, head=(3,1)
+Second active tick: reverse Down rejected, Left accepted, head=(2,1)
+PASS: one accepted turn per active tick
+GameControllerInputCheck exit code: 0
+Dec 07, 2026 11:11:10 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @2344fc66'
+Exception in thread "main" java.lang.AssertionError: High Scores desktop check failed
+	at com.comp2042.HighScoresDesktopCheck.main(HighScoresDesktopCheck.java:50)
+Caused by: java.lang.AssertionError: Menu did not enter fullscreen
+	at com.comp2042.HighScoresDesktopCheck.require(HighScoresDesktopCheck.java:228)
+	at com.comp2042.HighScoresDesktopCheck.lambda$4(HighScoresDesktopCheck.java:65)
+	at com.comp2042.HighScoresDesktopCheck.step(HighScoresDesktopCheck.java:168)
+	at com.comp2042.HighScoresDesktopCheck.lambda$24(HighScoresDesktopCheck.java:175)
+	at javafx.animation.Animation.runHandler(Animation.java:1102)
+	at javafx.animation.Animation.finished(Animation.java:1096)
+	at javafx.animation.AnimationAccessorImpl.finished(AnimationAccessorImpl.java:49)
+	at com.sun.scenario.animation.shared.SingleLoopClipEnvelope.timePulse(SingleLoopClipEnvelope.java:107)
+	at javafx.animation.Animation.doTimePulse(Animation.java:1189)
+	at javafx.animation.Animation$1.lambda$timePulse$0(Animation.java:207)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at javafx.animation.Animation$1.timePulse(Animation.java:206)
+	at com.sun.scenario.animation.AbstractPrimaryTimer.timePulseImpl(AbstractPrimaryTimer.java:343)
+	at com.sun.scenario.animation.AbstractPrimaryTimer$MainLoop.run(AbstractPrimaryTimer.java:266)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:598)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:582)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulseFromQueue(QuantumToolkit.java:575)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.lambda$runToolkit$11(QuantumToolkit.java:352)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:190)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+HighScoresDesktopCheck exit code: 1

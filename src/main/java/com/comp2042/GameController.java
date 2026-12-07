@@ -55,16 +55,22 @@ public class GameController {
             return;
         }
 
+        boolean terminal = session.isWon() || session.isDead();
         if (animation.getRate() != session.movementRate()) {
             animation.setRate(session.movementRate());
         }
-        if (session.isWon() || challengeEndedInFailure()) {
+        if (terminal) {
             animation.stop();
         }
         keyPressed = false;
 
-        if (result == GameSession.TickResult.BOARD_CHANGED) {
+        if (terminal) {
             gameView.renderBoard();
+        } else if (result == GameSession.TickResult.BOARD_CHANGED) {
+            gameView.animateMove(session.movementRate());
+            if (animation.getStatus() != Animation.Status.RUNNING) {
+                gameView.pauseMovement();
+            }
         }
         refreshStatus();
         offerHighScore();
@@ -78,8 +84,11 @@ public class GameController {
             event.consume();
             return;
         }
-        boolean acceptsTurns = !session.isWon() && !challengeEndedInFailure();
-        if (event.getCode().isArrowKey() && acceptsTurns) animation.play();
+        boolean acceptsTurns = !session.isWon() && !session.isDead();
+        if (event.getCode().isArrowKey() && acceptsTurns) {
+            animation.play();
+            gameView.resumeMovement();
+        }
 
         if (acceptsTurns && valKey(event.getCode()) && !keyPressed) {
             KeyCode previous = key;
@@ -90,6 +99,7 @@ public class GameController {
 
         if (event.getCode().equals(KeyCode.P)) {
             animation.stop();
+            gameView.pauseMovement();
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
@@ -120,6 +130,7 @@ public class GameController {
     /** Stops gameplay and invalidates pending UI callbacks before leaving the game. */
     void returnToMenu() {
         animation.stop();
+        gameView.clearMovement();
         discardScorePrompt();
         (views == null ? Main.getViewManager() : views).showMenu();
     }
@@ -179,10 +190,6 @@ public class GameController {
 
     private boolean valKey(KeyCode requested) {
         return DirectionValidator.isValid(key, requested);
-    }
-
-    private boolean challengeEndedInFailure() {
-        return session.isDead() && session.challengeStatus() != null;
     }
 
     private void resetPresentation() {

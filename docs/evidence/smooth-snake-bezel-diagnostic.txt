@@ -1,0 +1,22 @@
+Dec 07, 2026 10:58:39 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @4d02f94e'
+entry pulse 1 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+entry pulse 2 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+entry pulse 3 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+entry pulse 4 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+entry pulse 5 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+entry pulse 6 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+entry pulse 7 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+entry pulse 8 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+fullscreen settled fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+exit pulse 1 fullscreen=true scene=1920.00x1080.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+exit pulse 2 fullscreen=true scene=1904.00x1041.00 board=[660.00,140.00..1260.20,740.20] safe=[249.60,140.40..1670.40,939.60] hud=[751.00..940.00]
+exit pulse 3 fullscreen=true scene=541.00x792.00 board=[652.00,121.00..1252.20,721.20] safe=[249.60,140.40..1670.40,939.60] hud=[732.00..921.00]
+after Escape 360ms fullscreen=false scene=541.00x792.00 board=[-30.00,0.00..341.08,371.08] safe=[70.33,102.96..470.67,689.04] hud=[611.00..792.00]
+exit pulse 4 fullscreen=false scene=541.00x792.00 board=[-30.00,0.00..341.08,371.08] safe=[70.33,102.96..470.67,689.04] hud=[611.00..792.00]
+exit pulse 5 fullscreen=false scene=352.00x426.00 board=[-30.00,0.00..51.24,81.24] safe=[45.76,55.38..306.24,370.62] hud=[611.00..792.00]
+exit pulse 6 fullscreen=false scene=352.00x426.00 board=[135.00,55.00..216.24,136.24] safe=[45.76,55.38..306.24,370.62] hud=[147.00..371.00]
+exit pulse 7 fullscreen=false scene=352.00x426.00 board=[135.00,55.00..216.24,136.24] safe=[45.76,55.38..306.24,370.62] hud=[147.00..371.00]
+exit pulse 8 fullscreen=false scene=352.00x426.00 board=[135.00,55.00..216.24,136.24] safe=[45.76,55.38..306.24,370.62] hud=[147.00..371.00]
+compact window fullscreen=false scene=352.00x426.00 board=[135.00,55.00..216.24,136.24] safe=[45.76,55.38..306.24,370.62] hud=[147.00..371.00]
+Smooth desktop check exited with code 0

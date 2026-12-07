@@ -1,0 +1,5 @@
+﻿Dec 07, 2026 10:25:32 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @433c675d'
+PASS: Classic retained 0.127 across four pulses, resumed, and completed
+PASS: Challenge retained 0.228 across four pulses, resumed, and completed
+Exit code: 0

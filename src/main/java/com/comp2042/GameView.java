@@ -1,7 +1,8 @@
 package com.comp2042;
 
+import javafx.animation.Interpolator;
+import javafx.animation.Transition;
 import javafx.geometry.Pos;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.Parent;
 import javafx.scene.canvas.Canvas;
@@ -16,10 +17,11 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
-import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.awt.Point;
 import java.util.Arrays;
@@ -59,6 +61,29 @@ public class GameView {
     private final double boardHeight;
     private final int[][] turnArray;
     private final Supplier<GameSession.Board> boardSource;
+    private GameSession.Board renderedBoard;
+    private GameSession.Board previousBoard;
+    private MovementTransition movement;
+    private double movementProgress = 1;
+    private double movementRate;
+
+    private final class MovementTransition extends Transition {
+        private final double start;
+
+        MovementTransition(double start) {
+            this.start = start;
+            setCycleDuration(Duration.seconds((1 - start) / movementRate));
+            setInterpolator(Interpolator.LINEAR);
+        }
+
+        @Override
+        protected void interpolate(double fraction) {
+            if (movement == this) {
+                movementProgress = start + (1 - start) * fraction;
+                redrawBoard();
+            }
+        }
+    }
 
     /** Sets up a view for the board on the JavaFX Application Thread. */
     public GameView(int width, int height, Stage stage, Supplier<GameSession.Board> boardSource) {
@@ -117,24 +142,22 @@ public class GameView {
         bezel.setManaged(false);
         bezel.setMouseTransparent(true);
         bezel.setViewOrder(1);
-        VBox viewport = new VBox(HUD_GAP, gridCanvas, hud, bezel, lossOverlay);
-        viewport.setAlignment(Pos.CENTER);
+        Pane viewport = new Pane(gridCanvas, hud, bezel, lossOverlay) {
+            @Override
+            protected void layoutChildren() {
+                layoutBoard(getWidth(), getHeight(), hud, bezel);
+            }
+        };
+        viewport.setMinSize(0, 0);
         viewport.getStyleClass().addAll("arcade", "crt-game");
         viewport.setFocusTraversable(true);
         Scene scene = new Scene(viewport, Math.max(350, Math.ceil(boardWidth / GLASS_FRACTION)),
                 Math.ceil((boardHeight + hudHeight + COIN_GUIDE_HEIGHT + HUD_GAP)
                         / GLASS_FRACTION));
         scene.getStylesheets().add(GameView.class.getResource(STYLESHEET).toExternalForm());
-        Runnable resize = () -> {
-            resizeBoard(scene, hudHeight + COIN_GUIDE_HEIGHT, hud, bezel);
-            renderBoard();
-        };
-        stage.fullScreenProperty().addListener((property, before, after) -> resize.run());
-        scene.widthProperty().addListener((property, before, after) -> resize.run());
-        scene.heightProperty().addListener((property, before, after) -> resize.run());
-        hud.heightProperty().addListener((property, before, after) -> resize.run());
+        stage.fullScreenProperty().addListener((property, before, after) -> viewport.requestLayout());
         FullscreenKeys.install(stage, scene);
-        resize.run();
+        viewport.layout();
         viewport.requestFocus();
         return scene;
     }
@@ -247,36 +270,31 @@ public class GameView {
         return true;
     }
 
-    private void resizeBoard(Scene scene, double hudHeight, VBox hud, Canvas bezel) {
-        double width = scene.getWidth();
-        double height = scene.getHeight();
-        if (stage.isFullScreen()) {
-            Screen screen = Screen.getScreensForRectangle(
-                    stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight())
-                    .stream().findFirst().orElse(Screen.getPrimary());
-            Rectangle2D bounds = screen.getBounds();
-            width = bounds.getWidth();
-            height = bounds.getHeight();
-        }
+    private void layoutBoard(double width, double height, VBox hud, Canvas bezel) {
         if (width <= 0 || height <= 0) {
             return;
         }
-        bezel.setWidth(width);
-        bezel.setHeight(height);
+        if (bezel.getWidth() != width || bezel.getHeight() != height) {
+            bezel.setWidth(width);
+            bezel.setHeight(height);
+            ArcadeSprites.gameScreen(bezel.getGraphicsContext2D(), width, height);
+        }
         lossOverlay.resizeRelocate(0, 0, width, height);
-        ArcadeSprites.gameScreen(bezel.getGraphicsContext2D(), width, height);
         double hudWidth = Math.min(540, width * GLASS_FRACTION);
-        hud.setMaxWidth(hudWidth);
-        double measuredHudHeight = Math.max(hudHeight, Math.max(hud.getHeight(), hud.prefHeight(hudWidth)));
+        double hudHeight = Math.max(hud.minHeight(hudWidth), hud.prefHeight(hudWidth));
         double scale = fitScale(boardWidth, boardHeight, width * GLASS_FRACTION,
-                Math.max(1, height * GLASS_FRACTION - measuredHudHeight - HUD_GAP));
+                Math.max(1, height * GLASS_FRACTION - hudHeight - HUD_GAP));
         if (!stage.isFullScreen()) {
             scale = Math.min(1, scale);
         }
         gridCanvas.setWidth(boardWidth * scale);
         gridCanvas.setHeight(boardHeight * scale);
         gc.setTransform(scale, 0, 0, scale, 0, 0);
-
+        double boardTop = (height - gridCanvas.getHeight() - HUD_GAP - hudHeight) / 2;
+        gridCanvas.relocate((width - gridCanvas.getWidth()) / 2, boardTop);
+        hud.resizeRelocate((width - hudWidth) / 2, boardTop + gridCanvas.getHeight() + HUD_GAP,
+                hudWidth, hudHeight);
+        redrawBoard();
     }
 
     /** Chooses the existing windowed cell size for the board height. */
@@ -291,7 +309,69 @@ public class GameView {
 
     /** Draws the current board without exposing the canvas or graphics context. */
     public void renderBoard() {
-        GameSession.Board board = boardSource.get();
+        clearMovement();
+        updateRenderedBoard();
+        redrawBoard();
+    }
+
+    /** Animates only the visual positions between the old and newly committed board. */
+    void animateMove(double ticksPerSecond) {
+        clearMovement();
+        previousBoard = renderedBoard;
+        updateRenderedBoard();
+        movementProgress = 0;
+        movementRate = ticksPerSecond;
+        redrawBoard();
+        resumeMovement();
+    }
+
+    /** Invalidates any callback already queued for the current JavaFX pulse. */
+    void pauseMovement() {
+        if (movement != null) {
+            MovementTransition running = movement;
+            movement = null;
+            running.stop();
+        }
+    }
+
+    /** Continues the unfinished visual step from its last rendered fraction. */
+    void resumeMovement() {
+        if (movement != null || previousBoard == null) {
+            return;
+        }
+        MovementTransition next = new MovementTransition(movementProgress);
+        movement = next;
+        next.setOnFinished(event -> {
+            if (movement == next) {
+                movement = null;
+                previousBoard = null;
+                movementProgress = 1;
+                redrawBoard();
+            }
+        });
+        next.play();
+    }
+
+    /** Discards a visual transition when leaving or resetting the board. */
+    void clearMovement() {
+        pauseMovement();
+        previousBoard = null;
+        movementProgress = 1;
+    }
+
+    private void updateRenderedBoard() {
+        renderedBoard = boardSource.get();
+        if (!renderedBoard.body().isEmpty()) {
+            Point tail = renderedBoard.body().getFirst();
+            turnArray[tail.x][tail.y] = 0;
+        }
+    }
+
+    private void redrawBoard() {
+        if (renderedBoard == null) {
+            updateRenderedBoard();
+        }
+        GameSession.Board board = renderedBoard;
         ArcadeSprites.board(gc, boardWidth, boardHeight, cellSize);
 
         drawCoin(board.coin());
@@ -300,7 +380,8 @@ public class GameView {
         for (int index = 0; index < body.size(); index++) {
             drawBody(body, index, board.heading());
         }
-        ArcadeSprites.snake(gc, ArcadeSprites.Segment.HEAD, board.head(), cellSize, board.heading());
+        drawSegment(ArcadeSprites.Segment.HEAD, previousBoard == null ? board.head() : previousBoard.head(),
+                board.head(), board.heading());
 
         for (Point point : board.obstacles()) {
             ArcadeSprites.obstacle(gc, point, cellSize);
@@ -317,19 +398,33 @@ public class GameView {
 
     private void drawBody(List<Point> body, int index, int heading) {
         Point point = body.get(index);
+        Point from = previousBoard == null ? point
+                : SnakeMotion.previousBodyCell(previousBoard.body(), body.size(), index);
         if (index == 0) {
-            ArcadeSprites.snake(gc, ArcadeSprites.Segment.TAIL, point, cellSize, body.size() == 1 ? heading
+            drawSegment(ArcadeSprites.Segment.TAIL, from, point, body.size() == 1 ? heading
                     : tailAngle(point, body.get(1), turnArray.length, turnArray[0].length));
-            turnArray[point.x][point.y] = 0;
             return;
         }
 
         int turn = turnArray[point.x][point.y];
         if (turn != 0) {
-            ArcadeSprites.snake(gc, ArcadeSprites.Segment.TURN, point, cellSize, 90 * turn);
+            drawSegment(ArcadeSprites.Segment.TURN, from, point, 90 * turn);
         } else {
-            ArcadeSprites.snake(gc, ArcadeSprites.Segment.BODY, point, cellSize,
+            drawSegment(ArcadeSprites.Segment.BODY, from, point,
                     point.y == body.get(index - 1).y ? 270 : 0);
+        }
+    }
+
+    private void drawSegment(ArcadeSprites.Segment segment, Point from, Point to, int heading) {
+        int width = turnArray.length;
+        int height = turnArray[0].length;
+        double x = SnakeMotion.position(from.x, to.x, width, movementProgress);
+        double y = SnakeMotion.position(from.y, to.y, height, movementProgress);
+        ArcadeSprites.snake(gc, segment, x, y, cellSize, heading);
+        int dx = SnakeMotion.seamOffset(x, width);
+        int dy = SnakeMotion.seamOffset(y, height);
+        if (dx != 0 || dy != 0) {
+            ArcadeSprites.snake(gc, segment, x + dx, y + dy, cellSize, heading);
         }
     }
 

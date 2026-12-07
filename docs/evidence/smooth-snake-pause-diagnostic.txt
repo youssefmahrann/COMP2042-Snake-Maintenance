@@ -1,0 +1,19 @@
+Dec 07, 2026 10:15:24 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @29f7cefd'
+Controller handler received LEFT
+PASS: first committed Classic grid tick reached (9,10), scored 5 and grew to 2 body cells
+PASS: later Classic fractional frame from (6,10) to (5,10), progress 0.790
+before P: head=java.awt.Point[x=5,y=10] previous=java.awt.Point[x=6,y=10] progress=0.790368272 gameplay=RUNNING time=25.0 ms visual=RUNNING time=0.0 ms
+Controller handler received P
+immediately after P: head=java.awt.Point[x=5,y=10] previous=java.awt.Point[x=6,y=10] progress=0.790368272 gameplay=STOPPED time=0.0 ms visual=PAUSED time=0.0 ms
+pulse 1 after P: head=java.awt.Point[x=5,y=10] previous=null progress=1.000000000 gameplay=STOPPED time=0.0 ms visual=none
+pulse 2 after P: head=java.awt.Point[x=5,y=10] previous=null progress=1.000000000 gameplay=STOPPED time=0.0 ms visual=none
+pulse 3 after P: head=java.awt.Point[x=5,y=10] previous=null progress=1.000000000 gameplay=STOPPED time=0.0 ms visual=none
+pulse 4 after P: head=java.awt.Point[x=5,y=10] previous=null progress=1.000000000 gameplay=STOPPED time=0.0 ms visual=none
+after paused wait: head=java.awt.Point[x=5,y=10] previous=null progress=1.000000000 gameplay=STOPPED time=0.0 ms visual=none
+Grid changed at pause dispatch: false
+Grid changed after dispatch: false
+Progress changed at pause dispatch: false
+Progress changed after dispatch: true
+Original assertion would pass: false
+Smooth desktop check exited with code 0

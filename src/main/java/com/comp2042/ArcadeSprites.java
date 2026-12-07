@@ -159,8 +159,13 @@ final class ArcadeSprites {
 
     /** Rotates a north-facing segment without creating a snapshot or image. */
     static void snake(GraphicsContext gc, Segment segment, Point cell, double tile, int angle) {
+        snake(gc, segment, cell.x, cell.y, tile, angle);
+    }
+
+    /** Draws a segment at a fractional cell position using the existing artwork. */
+    static void snake(GraphicsContext gc, Segment segment, double x, double y, double tile, int angle) {
         gc.save();
-        gc.translate((cell.x + .5) * tile, (cell.y + .5) * tile);
+        gc.translate((x + .5) * tile, (y + .5) * tile);
         gc.rotate(angle);
         gc.scale(tile, tile);
         gc.setFill(SNAKE);

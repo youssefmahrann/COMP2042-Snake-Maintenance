@@ -1,0 +1,44 @@
+Dec 07, 2026 11:16:32 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @2e8c1c9b'
+entry pulse 1 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 2 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 3 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 4 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 5 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 6 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 7 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+entry pulse 8 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+fullscreen settled fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+PASS: settled playable grid inside bezel, fullscreen=true
+exit pulse 1 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+exit pulse 2 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+exit pulse 3 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+exit pulse 4 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+exit pulse 5 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+exit pulse 6 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+exit pulse 7 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+exit pulse 8 fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+after Escape 360ms fullscreen=true scene=1920.00x1080.00 board=[659.90,140.40..1260.10,740.60] safe=[249.60,140.40..1670.40,939.60] hud=[750.60..939.60]
+java.lang.AssertionError: Playable grid is outside its settled bezel safe area
+	at SmoothDesktop.assertFits(SmoothDesktop.java:105)
+	at SmoothDesktop.lambda$main$1(SmoothDesktop.java:48)
+	at SmoothDesktop.lambda$later$6(SmoothDesktop.java:113)
+	at javafx.animation.Animation.runHandler(Animation.java:1102)
+	at javafx.animation.Animation.finished(Animation.java:1096)
+	at javafx.animation.AnimationAccessorImpl.finished(AnimationAccessorImpl.java:49)
+	at com.sun.scenario.animation.shared.SingleLoopClipEnvelope.timePulse(SingleLoopClipEnvelope.java:107)
+	at javafx.animation.Animation.doTimePulse(Animation.java:1189)
+	at javafx.animation.Animation$1.lambda$timePulse$0(Animation.java:207)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at javafx.animation.Animation$1.timePulse(Animation.java:206)
+	at com.sun.scenario.animation.AbstractPrimaryTimer.timePulseImpl(AbstractPrimaryTimer.java:343)
+	at com.sun.scenario.animation.AbstractPrimaryTimer$MainLoop.run(AbstractPrimaryTimer.java:266)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:598)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulse(QuantumToolkit.java:582)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.pulseFromQueue(QuantumToolkit.java:575)
+	at com.sun.javafx.tk.quantum.QuantumToolkit.lambda$runToolkit$11(QuantumToolkit.java:352)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:190)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Smooth desktop check exited with code 1

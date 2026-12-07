@@ -13,6 +13,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 /** Checks presentation calculations without starting the JavaFX toolkit. */
 class GameViewTest {
     @ParameterizedTest
+    @CsvSource({"REGULAR, Regular +5", "GOLD, Gold +15",
+            "RAINBOW, Rainbow +5 | Speed until next coin", "BLUE, Blue +5 | Wrap until next coin",
+            "SILVER, Silver +5 | May add obstacles"})
+    void listsEachCoinWithItsPointsAndCompactEffect(CoinType type, String description) {
+        assertEquals(description, GameView.coinGuideText(type));
+    }
+
+    @ParameterizedTest
     @CsvSource({"800, 400, 1280, 960, 1.6", "400, 800, 1280, 960, 1.2",
             "1000, 800, 500, 600, 0.5", "400, 600, 400, 600, 1"})
     void fitsBothDimensionsWithTheSameScale(

@@ -248,6 +248,11 @@ public class ViewManager {
     /** Returns to the menu in the game's current display mode. */
     public void showMenu() {
         showScreen(gameStage, primaryStage);
+        Scene retiredScene = gameStage.getScene();
+        if (retiredScene != null) {
+            retiredScene.setOnKeyPressed(null);
+            gameStage.setScene(null);
+        }
         classicMenuChoice.requestFocus();
         refreshMenuHighScore();
     }

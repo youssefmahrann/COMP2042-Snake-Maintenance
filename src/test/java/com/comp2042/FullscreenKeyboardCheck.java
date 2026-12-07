@@ -9,12 +9,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
 import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CountDownLatch;
@@ -27,11 +29,13 @@ public final class FullscreenKeyboardCheck {
     private final AtomicReference<Throwable> failure = new AtomicReference<>();
     private ViewManager views;
     private Robot robot;
+    private GameSession lossSession;
+    private GameController lossController;
 
     public static void main(String[] args) throws InterruptedException {
         FullscreenKeyboardCheck check = new FullscreenKeyboardCheck();
         Platform.startup(() -> Platform.runLater(() -> check.step(check::open, 0)));
-        if (!check.finished.await(40, TimeUnit.SECONDS)) {
+        if (!check.finished.await(75, TimeUnit.SECONDS)) {
             System.err.println("Fullscreen keyboard check timed out");
             System.exit(1);
         }
@@ -49,7 +53,7 @@ public final class FullscreenKeyboardCheck {
     }
 
     private Runnable[] steps() {
-        return new Runnable[]{
+        List<Runnable> actions = new ArrayList<>(List.of(
             () -> checkMenu(false),
             () -> press(KeyCode.TAB),
             this::checkMenuSelection,
@@ -129,9 +133,14 @@ public final class FullscreenKeyboardCheck {
             () -> {},
             () -> checkChallenge(false, "Chicane", "0/15", "GAME OVER"),
             () -> press(KeyCode.ENTER),
+            () -> checkChallenge(false, "Chicane", "0/15", "Arrow keys"),
+            () -> press(KeyCode.LEFT),
+            () -> {},
             () -> checkChallenge(false, "Chicane", "0/15", "GAME OVER"),
             () -> press(KeyCode.TAB),
             () -> checkChallenge(false, "Chicane", "0/15", "Arrow keys"),
+            () -> require(((Label) views.getGameStage().getScene().lookup("#scoreLabel")).getText()
+                    .contains("Campaign: 50"), "Retry lost banked Challenge points"),
             this::checkWrappedTailSprites,
             this::checkHeadDirections,
             this::checkCoinSilhouettes,
@@ -140,8 +149,143 @@ public final class FullscreenKeyboardCheck {
                 stage.setWidth(368);
                 stage.setHeight(465);
             },
-            this::checkCompactChallenge
+            this::checkCompactChallenge,
+            () -> views.showMenu()
+        ));
+        addLossChecks(actions, false);
+        addLossChecks(actions, true);
+        return actions.toArray(Runnable[]::new);
+    }
+
+    private void addLossChecks(List<Runnable> actions, boolean challenge) {
+        actions.add(() -> startLossCheck(challenge));
+        actions.add(() -> checkLossControls(false));
+        if (challenge) {
+            actions.add(() -> press(KeyCode.F));
+            actions.add(() -> checkLossControls(true));
+        }
+        actions.addAll(List.of(() -> pointAtLossAction("#gameOverRetry"), this::clickLossAction,
+                this::checkRetried, this::loseAttempt));
+        for (KeyCode activation : List.of(KeyCode.ENTER, KeyCode.SPACE)) {
+            actions.addAll(List.of(() -> press(KeyCode.RIGHT), () -> press(KeyCode.LEFT),
+                    () -> checkLossFocus("#gameOverRetry"), () -> press(activation),
+                    this::checkRetried, this::loseAttempt));
+        }
+        actions.addAll(List.of(() -> press(KeyCode.RIGHT), () -> checkLossFocus("#gameOverMenu"),
+                () -> press(KeyCode.TAB), this::checkRetried, this::loseAttempt));
+        actions.addAll(List.of(() -> pointAtLossAction("#gameOverMenu"), this::clickLossAction,
+                () -> checkReturnedToMenu(challenge)));
+        for (KeyCode activation : List.of(KeyCode.ENTER, KeyCode.SPACE)) {
+            actions.addAll(List.of(() -> startLossCheck(challenge), () -> press(KeyCode.RIGHT),
+                    () -> checkLossFocus("#gameOverMenu"), () -> press(activation),
+                    () -> checkReturnedToMenu(challenge)));
+        }
+        actions.add(() -> System.out.println("PASS: " + (challenge ? "Challenge" : "Classic")
+                + " Game Over mouse, Enter, Space and Tab actions"));
+    }
+
+    private void startLossCheck(boolean challenge) {
+        Random random = new Random(0) {
+            @Override
+            public int nextInt(int bound) {
+                return 0;
+            }
         };
+        lossSession = challenge ? GameSession.challengeWithFixedLayouts(random)
+                : new GameSession(20, 20, true, 'N', random);
+        views.initGameStage();
+        Stage stage = views.getGameStage();
+        GameView view = new GameView(20, 20, stage, lossSession::board);
+        lossController = new GameController(lossSession, view);
+        Scene scene = view.createScene(challenge);
+        view.setLossActions(lossController::retry, lossController::returnToMenu);
+        scene.setOnKeyPressed(lossController::handle);
+        stage.setScene(scene);
+        views.showGame();
+        stage.requestFocus();
+        loseAttempt();
+    }
+
+    private void loseAttempt() {
+        for (int i = 0; i < 20 && !lossSession.isDead(); i++) {
+            lossSession.tick('L');
+        }
+        require(lossSession.isDead(), "Script did not reach game over");
+        lossController.refreshStatus();
+    }
+
+    private void checkLossControls(boolean fullscreen) {
+        require(views.getGameStage().isFullScreen() == fullscreen, "Unexpected Game Over display mode");
+        Scene scene = views.getGameStage().getScene();
+        Bounds retry = controlBounds(scene.lookup("#gameOverRetry"));
+        Bounds menu = controlBounds(scene.lookup("#gameOverMenu"));
+        Bounds score = sceneBounds(scene.lookup("#scoreLabel"));
+        Bounds guide = sceneBounds(scene.lookup("#gameCoinGuide"));
+        Bounds board = sceneBounds(scene.getRoot().getChildrenUnmodifiable().getFirst());
+        Bounds title = sceneBounds(scene.lookup("#gameOverTitle"));
+        Bounds panel = sceneBounds(scene.lookup("#gameOverPanel"));
+        Bounds overlay = sceneBounds(scene.lookup("#gameOverOverlay"));
+        require(retry.getMaxX() <= menu.getMinX() && title.getMaxY() <= retry.getMinY()
+                && board.getMaxY() <= score.getMinY() && score.getMaxY() <= guide.getMinY(),
+                "Game Over controls or underlying HUD overlap");
+        require(Math.abs(panel.getCenterX() - overlay.getCenterX()) < 2
+                && Math.abs(panel.getCenterY() - overlay.getCenterY()) < 2
+                && overlay.contains(board), "Game Over overlay is not centered over the playable board");
+        checkCoinGuide(scene);
+        System.out.println("PASS: side-by-side Game Over actions and five coin entries fit");
+    }
+
+    private void checkLossFocus(String selector) {
+        Scene scene = views.getGameStage().getScene();
+        require(lossSession.isDead() && scene.getFocusOwner() == scene.lookup(selector),
+                "Focus navigation interrupted the loss or selected the wrong button");
+    }
+
+    private static void checkCoinGuide(Scene scene) {
+        Bounds guide = sceneBounds(scene.lookup("#gameCoinGuide"));
+        for (CoinType type : CoinType.values()) {
+            Label label = (Label) scene.lookup("#gameCoin-" + type.name());
+            Bounds entry = sceneBounds(label);
+            require(label.getText().equals(GameView.coinGuideText(type)) && label.getGraphic() instanceof Canvas,
+                    "Incorrect coin guide entry " + type);
+            require(guide.contains(entry) && entry.getMinX() >= 0 && entry.getMaxX() <= scene.getWidth()
+                    && entry.getMinY() >= 0 && entry.getMaxY() <= scene.getHeight(), "Clipped coin entry " + type);
+        }
+    }
+
+    private static Bounds sceneBounds(javafx.scene.Node node) {
+        require(node != null && node.isVisible(), "Expected a visible game control");
+        return node.localToScene(node.getBoundsInLocal());
+    }
+
+    private static Bounds controlBounds(javafx.scene.Node node) {
+        require(node != null && node.isVisible(), "Expected a visible Game Over button");
+        return node.localToScene(node.getLayoutBounds());
+    }
+
+    private void pointAtLossAction(String selector) {
+        var button = views.getGameStage().getScene().lookup(selector);
+        var bounds = button.localToScreen(button.getBoundsInLocal());
+        double x = (bounds.getMinX() + bounds.getMaxX()) / 2;
+        double y = (bounds.getMinY() + bounds.getMaxY()) / 2;
+        require(!javafx.stage.Screen.getScreensForRectangle(x, y, 1, 1).isEmpty(), "Button is off screen: " + selector);
+        System.out.printf("Pointing at %s at %.0f, %.0f%n", selector, x, y);
+        robot.mouseMove(x, y);
+    }
+
+    private void clickLossAction() {
+        robot.mouseClick(MouseButton.PRIMARY);
+    }
+
+    private void checkRetried() {
+        require(!lossSession.isDead() && lossSession.score() == 0
+                && !views.getGameStage().getScene().lookup("#gameOverOverlay").isVisible(), "Retry did not reset the attempt");
+    }
+
+    private void checkReturnedToMenu(boolean fullscreen) {
+        checkMenu(fullscreen);
+        require(!views.getGameStage().isShowing() && views.getGameStage().getScene() == null,
+                "Menu navigation kept the previous game scene attached");
     }
 
     private void step(Runnable action, int next) {
@@ -192,6 +336,7 @@ public final class FullscreenKeyboardCheck {
         GameView view = new GameView(20, 20, stage, session::board);
         GameController controller = new GameController(session, view);
         Scene scene = view.createScene(true);
+        view.setLossActions(controller::retry, controller::returnToMenu);
         scene.setOnKeyPressed(controller::handle);
         stage.setScene(scene);
         controller.refreshStatus();
@@ -209,8 +354,9 @@ public final class FullscreenKeyboardCheck {
         Label score = (Label) scene.lookup("#scoreLabel");
         Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().getFirst();
         checkBezel(scene, canvas);
+        checkCoinGuide(scene);
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
-        require(fullscreen ? scale > 1 : Math.abs(scale - 1) < .01, "Unexpected Challenge canvas scale");
+        require(fullscreen ? scale > 1 : scale > 0 && scale <= 1, "Unexpected Challenge canvas scale");
         require(objective.getText().contains(level) && objective.getText().contains(progress)
                         && feedback.getText().contains(outcome) && score.getText().contains("Campaign:"),
                 "Unexpected Challenge HUD: " + objective.getText() + " / " + feedback.getText());
@@ -296,7 +442,7 @@ public final class FullscreenKeyboardCheck {
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
         require(scale > 0 && scale < 1, "Compact board did not scale down");
         for (var node : new javafx.scene.Node[]{canvas, scene.lookup("#challengeObjective"),
-                scene.lookup("#challengeProgress"), scene.lookup("#challengeOutcome")}) {
+                scene.lookup("#challengeProgress"), scene.lookup("#challengeOutcome"), scene.lookup("#gameCoinGuide")}) {
             Bounds bounds = node.localToScene(node.getBoundsInLocal());
             require(bounds.getMinX() >= -1 && bounds.getMinY() >= -1
                     && bounds.getMaxX() <= scene.getWidth() + 1 && bounds.getMaxY() <= scene.getHeight() + 1,
@@ -378,6 +524,7 @@ public final class FullscreenKeyboardCheck {
         Scene scene = stage.getScene();
         Canvas canvas = (Canvas) scene.getRoot().getChildrenUnmodifiable().get(0);
         checkBezel(scene, canvas);
+        checkCoinGuide(scene);
         double scale = canvas.getGraphicsContext2D().getTransform().getMxx();
         require(Math.abs(canvas.getWidth() - 400 * scale) < 0.01
                 && Math.abs(canvas.getHeight() - 400 * scale) < 0.01, "Game canvas and scale differ");

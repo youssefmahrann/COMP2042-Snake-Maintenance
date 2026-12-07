@@ -10,10 +10,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Button;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.paint.Color;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
@@ -28,8 +32,9 @@ public class GameView {
     private static final String STYLESHEET = "/resources/views/styling.css";
     static final double GLASS_FRACTION = .74;
     private static final double HUD_GAP = 10;
-    private static final double CHALLENGE_HUD_HEIGHT = 148;
-    private static final double CLASSIC_HUD_HEIGHT = 104;
+    private static final double CHALLENGE_HUD_HEIGHT = 88;
+    private static final double CLASSIC_HUD_HEIGHT = 58;
+    private static final double COIN_GUIDE_HEIGHT = 88;
 
     private Canvas gridCanvas;
     private GraphicsContext gc;
@@ -43,6 +48,10 @@ public class GameView {
     private Parent boardRoot;
     private Label scorePromptStatus;
     private Button saveScoreButton;
+    private Button retryButton;
+    private Button menuButton;
+    private HBox lossActions;
+    private StackPane lossOverlay;
 
     private final Stage stage;
     private final double cellSize;
@@ -78,7 +87,8 @@ public class GameView {
         hud.getStyleClass().add("game-hud");
         hud.setMaxWidth(540);
         double hudHeight = challenge ? CHALLENGE_HUD_HEIGHT : CLASSIC_HUD_HEIGHT;
-        hud.setMinHeight(hudHeight);
+        hud.setMinHeight(hudHeight + COIN_GUIDE_HEIGHT);
+        lossOverlay = createLossOverlay();
         if (challenge) {
             challengeObjective = statusLabel("challengeObjective");
             challengeOutcome = statusLabel("challengeOutcome");
@@ -93,7 +103,7 @@ public class GameView {
             hud.getChildren().addAll(challengeObjective, challengeProgress, scoreLabel, challengeOutcome);
         } else {
             gameOverLabel = statusLabel("gameOverLabel");
-            gameOverLabel.setText("GAME OVER  |  Tab to retry");
+            gameOverLabel.setText("GAME OVER");
             gameOverLabel.getStyleClass().addAll("outcome", "outcome-loss");
             gameWonLabel = statusLabel("gameWonLabel");
             gameWonLabel.setText("YOU WON  |  Tab to play again");
@@ -101,29 +111,140 @@ public class GameView {
             hud.getChildren().addAll(scoreLabel, gameOverLabel, gameWonLabel);
             updateStatus(0, false, false);
         }
+        hud.getChildren().add(createCoinGuide());
         Canvas bezel = new Canvas();
         bezel.setId("gameBezel");
         bezel.setManaged(false);
         bezel.setMouseTransparent(true);
         bezel.setViewOrder(1);
-        VBox viewport = new VBox(HUD_GAP, gridCanvas, hud, bezel);
+        VBox viewport = new VBox(HUD_GAP, gridCanvas, hud, bezel, lossOverlay);
         viewport.setAlignment(Pos.CENTER);
         viewport.getStyleClass().addAll("arcade", "crt-game");
         viewport.setFocusTraversable(true);
         Scene scene = new Scene(viewport, Math.max(350, Math.ceil(boardWidth / GLASS_FRACTION)),
-                Math.ceil((boardHeight + hudHeight + HUD_GAP) / GLASS_FRACTION));
+                Math.ceil((boardHeight + hudHeight + COIN_GUIDE_HEIGHT + HUD_GAP)
+                        / GLASS_FRACTION));
         scene.getStylesheets().add(GameView.class.getResource(STYLESHEET).toExternalForm());
         Runnable resize = () -> {
-            resizeBoard(scene, hudHeight, hud, bezel);
+            resizeBoard(scene, hudHeight + COIN_GUIDE_HEIGHT, hud, bezel);
             renderBoard();
         };
         stage.fullScreenProperty().addListener((property, before, after) -> resize.run());
         scene.widthProperty().addListener((property, before, after) -> resize.run());
         scene.heightProperty().addListener((property, before, after) -> resize.run());
+        hud.heightProperty().addListener((property, before, after) -> resize.run());
         FullscreenKeys.install(stage, scene);
         resize.run();
         viewport.requestFocus();
         return scene;
+    }
+
+    private StackPane createLossOverlay() {
+        Label title = new Label("GAME OVER", LeaderboardPixels.draw("GAME OVER", 4, Color.WHITE));
+        title.setId("gameOverTitle");
+        title.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        retryButton = lossButton("gameOverRetry", "TRY AGAIN");
+        menuButton = lossButton("gameOverMenu", "MAIN MENU");
+        lossActions = new HBox(8, retryButton, menuButton);
+        lossActions.setAlignment(Pos.CENTER);
+        lossActions.getStyleClass().add("game-over-actions");
+        Label help = new Label("Arrows to select  |  Tab to retry");
+        help.getStyleClass().add("game-over-hint");
+        VBox panel = new VBox(12, title, lossActions, help);
+        panel.setId("gameOverPanel");
+        panel.setAlignment(Pos.CENTER);
+        panel.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        panel.getStyleClass().add("game-over-panel");
+        StackPane overlay = new StackPane(panel);
+        overlay.setId("gameOverOverlay");
+        overlay.setManaged(false);
+        overlay.setVisible(false);
+        overlay.getStyleClass().add("game-over-scrim");
+        return overlay;
+    }
+
+    private static Button lossButton(String id, String text) {
+        Label selection = new Label("›");
+        selection.getStyleClass().add("game-over-selection");
+        HBox graphic = new HBox(4, selection, LeaderboardPixels.draw(text, 2, Color.web("#8cecff")));
+        graphic.setAlignment(Pos.CENTER);
+        graphic.setMouseTransparent(true);
+        Button button = new Button(text, graphic);
+        button.setId(id);
+        button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        selection.opacityProperty().bind(javafx.beans.binding.Bindings.when(button.focusedProperty())
+                .then(1.0).otherwise(0.0));
+        return button;
+    }
+
+    private VBox createCoinGuide() {
+        VBox guide = new VBox(1);
+        guide.setId("gameCoinGuide");
+        guide.getStyleClass().add("game-coin-guide");
+        for (CoinType type : CoinType.values()) {
+            Canvas icon = new Canvas(14, 14);
+            ArcadeSprites.coin(icon.getGraphicsContext2D(), type, new Point(), 14);
+            Label entry = new Label(coinGuideText(type), icon);
+            entry.setId("gameCoin-" + type.name());
+            guide.getChildren().add(entry);
+        }
+        return guide;
+    }
+
+    /** Supplies the compact coin reference from live point values. */
+    static String coinGuideText(CoinType type) {
+        String name = switch (type) {
+            case REGULAR -> "Regular";
+            case GOLD -> "Gold";
+            case RAINBOW -> "Rainbow";
+            case BLUE -> "Blue";
+            case SILVER -> "Silver";
+        };
+        return name + " +" + Coin.at(type, new Point()).getPoints() + switch (type) {
+            case RAINBOW -> " | Speed until next coin";
+            case BLUE -> " | Wrap until next coin";
+            case SILVER -> " | May add obstacles";
+            default -> "";
+        };
+    }
+
+    private void showLossActions(boolean visible) {
+        if (lossOverlay.isVisible() == visible) {
+            return;
+        }
+        lossOverlay.setVisible(visible);
+        if (visible && !isScorePromptOpen()) {
+            retryButton.requestFocus();
+        } else if (!visible && lossOverlay.getParent() != null) {
+            lossOverlay.getParent().requestFocus();
+        }
+    }
+
+    /** Connects the two loss actions to the same commands used by the game shortcuts. */
+    void setLossActions(Runnable retry, Runnable menu) {
+        retryButton.setOnAction(event -> retry.run());
+        menuButton.setOnAction(event -> menu.run());
+        lossActions.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.TAB && !event.isShiftDown()) {
+                event.consume();
+                retry.run();
+            } else if (focusLossAction(event.getCode())) {
+                event.consume();
+            } else if ((event.getCode() == KeyCode.ENTER || event.getCode() == KeyCode.SPACE)
+                    && event.getTarget() instanceof Button button) {
+                event.consume();
+                button.fire();
+            }
+        });
+    }
+
+    /** Selects a loss action without using Tab, which remains an immediate retry shortcut. */
+    boolean focusLossAction(KeyCode key) {
+        if (!lossOverlay.isVisible() || (key != KeyCode.LEFT && key != KeyCode.RIGHT)) {
+            return false;
+        }
+        (key == KeyCode.LEFT ? retryButton : menuButton).requestFocus();
+        return true;
     }
 
     private void resizeBoard(Scene scene, double hudHeight, VBox hud, Canvas bezel) {
@@ -142,10 +263,13 @@ public class GameView {
         }
         bezel.setWidth(width);
         bezel.setHeight(height);
+        lossOverlay.resizeRelocate(0, 0, width, height);
         ArcadeSprites.gameScreen(bezel.getGraphicsContext2D(), width, height);
-        hud.setMaxWidth(Math.min(540, width * GLASS_FRACTION));
+        double hudWidth = Math.min(540, width * GLASS_FRACTION);
+        hud.setMaxWidth(hudWidth);
+        double measuredHudHeight = Math.max(hudHeight, Math.max(hud.getHeight(), hud.prefHeight(hudWidth)));
         double scale = fitScale(boardWidth, boardHeight, width * GLASS_FRACTION,
-                Math.max(1, height * GLASS_FRACTION - hudHeight - HUD_GAP));
+                Math.max(1, height * GLASS_FRACTION - measuredHudHeight - HUD_GAP));
         if (!stage.isFullScreen()) {
             scale = Math.min(1, scale);
         }
@@ -252,6 +376,7 @@ public class GameView {
         gameWonLabel.setManaged(won);
         gameOverLabel.setVisible(dead);
         gameOverLabel.setManaged(dead);
+        showLossActions(dead);
     }
 
     private static Label statusLabel(String id) {
@@ -270,8 +395,8 @@ public class GameView {
         scoreLabel.setText("Score: " + score + "  |  Campaign: " + status.bankedScore());
         challengeOutcome.setText(switch (status.outcome()) {
             case ACTIVE -> "Arrow keys to move  |  P to pause  |  Tab to retry";
-            case COLLISION -> "GAME OVER  |  Tab to retry";
-            case NO_REACHABLE_COIN -> "No reachable coin  |  Tab to retry";
+            case COLLISION -> "GAME OVER";
+            case NO_REACHABLE_COIN -> "No reachable coin";
             case LEVEL_CLEARED -> "LEVEL CLEAR  |  Enter for next level  |  Tab to retry";
             case COMPLETE -> "CHALLENGE COMPLETE  |  Final score: " + status.bankedScore() + "  |  Tab to retry";
         });
@@ -280,6 +405,8 @@ public class GameView {
             case COLLISION, NO_REACHABLE_COIN -> "outcome-loss";
             case LEVEL_CLEARED, COMPLETE -> "outcome-win";
         });
+        showLossActions(status.outcome() == GameSession.ChallengeOutcome.COLLISION
+                || status.outcome() == GameSession.ChallengeOutcome.NO_REACHABLE_COIN);
     }
 
     /** Opens a name entry inside the current scene, retaining the active fullscreen stage. */
@@ -345,7 +472,11 @@ public class GameView {
             ((StackPane) scene.getRoot()).getChildren().remove(boardRoot);
             boardRoot.setDisable(false);
             scene.setRoot(boardRoot);
-            boardRoot.requestFocus();
+            if (lossOverlay.isVisible()) {
+                retryButton.requestFocus();
+            } else {
+                boardRoot.requestFocus();
+            }
             boardRoot = null;
         }
     }

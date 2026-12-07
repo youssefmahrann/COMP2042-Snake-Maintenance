@@ -100,6 +100,11 @@ public final class HighScoresDesktopCheck {
                 TextField field = (TextField) game().getScene().lookup("#highScoreName");
                 require(field != null && field.isFocused() && game().isFullScreen(),
                         "Name entry did not retain fullscreen and focus");
+                var overlay = game().getScene().lookup("#gameOverOverlay");
+                require(overlay != null && overlay.isVisible()
+                        && game().getScene().lookup("#gameOverRetry").isDisabled()
+                        && game().getScene().lookup("#gameOverMenu").isDisabled(),
+                        "Game Over actions must be inactive while the score prompt owns input");
                 click(game(), "#saveHighScore");
                 require(((Label) game().getScene().lookup("#scorePromptStatus")).getText().contains("1–24"),
                         "Invalid name did not receive feedback");
@@ -114,12 +119,16 @@ public final class HighScoresDesktopCheck {
             },
             () -> {
                 require(game().getScene().lookup("#highScorePrompt") == null, "Save did not close the prompt");
+                require(game().getScene().lookup("#gameOverRetry").isFocused(),
+                        "Saving did not restore Game Over keyboard focus");
                 press(KeyCode.TAB);
                 press(KeyCode.LEFT);
             },
             () -> click(game(), "#skipHighScore"),
             () -> {
                 require(game().getScene().lookup("#highScorePrompt") == null, "Skip did not close the prompt");
+                require(game().getScene().lookup("#gameOverRetry").isFocused(),
+                        "Skipping did not restore Game Over keyboard focus");
                 press(KeyCode.ESCAPE);
             },
             () -> press(KeyCode.ESCAPE),
@@ -145,6 +154,7 @@ public final class HighScoresDesktopCheck {
         GameView view = new GameView(20, 20, game(), session::board);
         GameController controller = new GameController(session, view, views);
         Scene scene = view.createScene();
+        view.setLossActions(controller::retry, controller::returnToMenu);
         scene.setOnKeyPressed(controller::handle);
         game().setScene(scene);
         view.renderBoard();

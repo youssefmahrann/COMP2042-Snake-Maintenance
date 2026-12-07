@@ -90,6 +90,33 @@
 .game-hud .progress-bar > .track { -fx-background-color: #4a4389; -fx-background-radius: 2; }
 .game-hud .progress-bar > .bar { -fx-background-color: #ffad35; -fx-background-radius: 2; -fx-padding: 3px; }
 
+.game-coin-guide {
+    -fx-alignment: center-left;
+    -fx-background-color: #18133b;
+    -fx-border-color: #4a4389;
+    -fx-padding: 4px 7px;
+}
+.game-coin-guide .label { -fx-font-size: 11px; }
+.game-over-scrim { -fx-background-color: rgba(10, 7, 26, 0.62); }
+.game-over-panel {
+    -fx-background-color: #15112d;
+    -fx-border-color: #5b4d91;
+    -fx-padding: 18px 16px;
+}
+.game-over-actions .button {
+    -fx-background-color: #191f3d;
+    -fx-border-color: #408a9e;
+    -fx-text-fill: #8cecff;
+    -fx-padding: 7px;
+}
+.game-over-actions .button:focused, .game-over-actions .button:hover {
+    -fx-border-color: #85f6ff;
+    -fx-background-color: #243755;
+    -fx-effect: dropshadow(gaussian, rgba(94, 232, 255, 0.65), 8, 0.2, 0, 0);
+}
+.game-over-actions .game-over-selection { -fx-text-fill: #85f6ff; }
+.game-over-panel .game-over-hint { -fx-text-fill: #d7ceff; -fx-font-size: 11px; }
+
 .score-prompt .leaderboard-title {
     -fx-text-fill: #ffb43f;
     -fx-font-size: 27px;

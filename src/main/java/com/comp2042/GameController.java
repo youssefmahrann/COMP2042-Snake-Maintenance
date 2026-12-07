@@ -74,6 +74,10 @@ public class GameController {
         if (gameView.isScorePromptOpen() && event.getCode() != KeyCode.ESCAPE) {
             return;
         }
+        if (gameView.focusLossAction(event.getCode())) {
+            event.consume();
+            return;
+        }
         boolean acceptsTurns = !session.isWon() && !challengeEndedInFailure();
         if (event.getCode().isArrowKey() && acceptsTurns) animation.play();
 
@@ -89,10 +93,7 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
-            discardScorePrompt();
-            session.restart();
-            scoreSubmission.restart(session);
-            resetPresentation();
+            retry();
             if (session.challengeStatus() != null) {
                 event.consume();
             }
@@ -104,12 +105,23 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
-            discardScorePrompt();
-            if (session.challengeStatus() != null) {
-                animation.stop();
-            }
-            (views == null ? Main.getViewManager() : views).showMenu();
+            returnToMenu();
         }
+    }
+
+    /** Restarts the current attempt through the same path as Tab. */
+    void retry() {
+        discardScorePrompt();
+        session.restart();
+        scoreSubmission.restart(session);
+        resetPresentation();
+    }
+
+    /** Stops gameplay and invalidates pending UI callbacks before leaving the game. */
+    void returnToMenu() {
+        animation.stop();
+        discardScorePrompt();
+        (views == null ? Main.getViewManager() : views).showMenu();
     }
 
     private void offerHighScore() {
